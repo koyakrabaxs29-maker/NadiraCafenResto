@@ -1,2 +1,0 @@
-REFRESH MATERIALIZED VIEW
-entry_date,income_cents,expense_cents,net_profit_cents
