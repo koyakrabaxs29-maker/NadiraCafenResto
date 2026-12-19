@@ -131,6 +131,16 @@ try {
     -ExpectedStatuses @(403) `
     -ExpectedErrorCode 'FORBIDDEN_REFUND_ROLE'
 
+  # 4b. ORDER_NOT_FOUND - orderId UUID valid tapi tidak ada di DB (404)
+  $missingOrderId = [guid]::NewGuid().ToString()
+  $results += Invoke-RefundCase `
+    -Name 'ORDER_NOT_FOUND' `
+    -OrderId $missingOrderId `
+    -IdempotencyKey "neg-missing-$missingOrderId" `
+    -UserRole 'ADMIN' `
+    -BodyJson $validBody `
+    -ExpectedStatuses @(404) `
+    -ExpectedErrorCode 'ORDER_NOT_FOUND'
   # 5. IDEMPOTENCY_CONFLICT (baseline 200 lalu payload berbeda -> 409)
   $results += Invoke-RefundCase `
     -Name 'IDEMPOTENCY_BASELINE' `
