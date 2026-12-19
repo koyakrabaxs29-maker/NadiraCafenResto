@@ -1,0 +1,4 @@
+granularity,period_start,period_label,income_cents,expense_cents,net_profit_cents,profit_margin_pct,entry_count
+MONTH,2026-12-01,2026-12,31200000,4300000,26900000,86.22,2
+MONTH,2026-02-01,2026-02,24000000,9500000,14500000,60.42,2
+MONTH,2026-01-01,2026-01,18500000,7200000,11300000,61.08,2

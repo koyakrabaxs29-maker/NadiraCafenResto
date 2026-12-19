@@ -1,0 +1,1 @@
+SELECT entry_date, TO_CHAR(entry_date,'YYYY-MM-DD') AS period_label, income_cents, expense_cents, net_profit_cents, CASE WHEN income_cents>0 THEN ROUND((net_profit_cents::numeric/income_cents::numeric)*100,2) ELSE 0.00 END AS profit_margin_pct FROM nadira_ledger.ledger_daily_rollups ORDER BY entry_date DESC;

@@ -1,0 +1,1 @@
+export type OrderStatus = 'OPEN' | 'IN_PROGRESS' | 'READY_TO_SERVE' | 'PAID' | 'CANCELLED';

@@ -1,0 +1,1 @@
+export function calcProfitMarginPct(incomeCents: bigint, expenseCents: bigint): number { if (incomeCents <= 0n) return 0; return Number(((incomeCents - expenseCents) * 10000n) / incomeCents) / 100; }

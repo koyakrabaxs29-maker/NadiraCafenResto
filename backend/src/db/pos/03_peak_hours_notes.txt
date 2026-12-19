@@ -1,0 +1,4 @@
+- Kunci tabel master meja (bila ada) dengan ORDER BY id FOR UPDATE sebelum insert order_tables.
+- Retry idempotent aman karena ins_items memakai WHERE EXISTS (SELECT 1 FROM ins_order).
+- Saat order PAID atau VOID, rilis/arsipkan baris order_tables agar uq_order_tables_active_table tidak memblokir tamu berikutnya.
+- Pantau lock_timeout (3s) dan statement_timeout (8s) di log PostgreSQL saat peak hours.

@@ -1,0 +1,1 @@
+export const DEFAULT_INTEGRITY_POLICY = { allowReadOnFailure: true, blockMutationsOnFailure: true, notifyOwnerAudit: true };
