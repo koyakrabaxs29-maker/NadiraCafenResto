@@ -1,8 +1,10 @@
-# [Oultra29] Uji konkurensi POST /api/pos/orders/:orderId/refund & ukur delta pg_stat_database
+# [Oultra29] Uji konkurensi POST /api/pos/orders/:orderId/refund via HttpClient & ukur delta pg_stat_database
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$OrderId,
-  [Parameter(Mandatory = $true)][string]$BearerToken,
+  [string]$RefundedBy = '11111111-1111-4111-8111-000000000001',
+  [string]$RefundReason = 'peak-hours-concurrency',
+  [string]$UserRole = 'ADMIN',
   [string]$BaseUrl = 'http://127.0.0.1:3000',
   [int]$Concurrency = 8,
   [string]$PgHost = 'localhost',
@@ -30,6 +32,7 @@ function Get-DbStats {
 
 $before = Get-DbStats
 $idemKey = "conc-refund-$([guid]::NewGuid().ToString('N'))"
+$bodyJson = "{`"refundedBy`":`"$RefundedBy`",`"refundReason`":`"$RefundReason`"}"
 
 $pool = [runspacefactory]::CreateRunspacePool(1, [Math]::Max(1, $Concurrency))
 $pool.Open()
@@ -37,28 +40,46 @@ $pool.Open()
 $tasks = @()
 try {
   $scriptBlock = {
-    param($url, $oid, $token, $key, $i)
-    $headers = @{
-      Authorization     = "Bearer $token"
-      'Idempotency-Key' = $key
-      'Content-Type'    = 'application/json'
-    }
+    param($url, $oid, $key, $role, $body, $i)
+    Add-Type -AssemblyName System.Net.Http
+    $client = [System.Net.Http.HttpClient]::new()
+    $client.Timeout = [TimeSpan]::FromSeconds(15)
     $sw = [Diagnostics.Stopwatch]::StartNew()
     try {
-      $resp = Invoke-WebRequest -Method Post -Uri "$url/api/pos/orders/$oid/refund" `
-        -Headers $headers -Body '{"reason":"peak-hours-concurrency"}' -TimeoutSec 15
-      [PSCustomObject]@{ worker = $i; status = [int]$resp.StatusCode; ms = $sw.ElapsedMilliseconds; err = $null }
-    } catch {
-      $code = -1
-      if ($_.Exception.Response) {
-        try { $code = [int]$_.Exception.Response.StatusCode } catch { $code = -1 }
+      $req = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Post, "$url/api/pos/orders/$oid/refund")
+      $req.Headers.TryAddWithoutValidation('Idempotency-Key', $key) | Out-Null
+      if (-not [string]::IsNullOrWhiteSpace($role)) {
+        $req.Headers.TryAddWithoutValidation('x-user-role', $role) | Out-Null
       }
-      [PSCustomObject]@{ worker = $i; status = $code; ms = $sw.ElapsedMilliseconds; err = $_.Exception.Message }
+      $req.Content = [System.Net.Http.StringContent]::new($body, [System.Text.Encoding]::UTF8, 'application/json')
+
+      $resp = $client.SendAsync($req).GetAwaiter().GetResult()
+      $replayed = $null
+      if ($resp.Headers.Contains('X-Idempotency-Replayed')) {
+        $replayed = ($resp.Headers.GetValues('X-Idempotency-Replayed') -join ',')
+      }
+      [PSCustomObject]@{
+        worker   = $i
+        status   = [int]$resp.StatusCode
+        replayed = $replayed
+        ms       = $sw.ElapsedMilliseconds
+        err      = $null
+      }
+    } catch {
+      [PSCustomObject]@{
+        worker   = $i
+        status   = -1
+        replayed = $null
+        ms       = $sw.ElapsedMilliseconds
+        err      = $_.Exception.Message
+      }
+    } finally {
+      $client.Dispose()
     }
   }
 
   for ($idx = 1; $idx -le $Concurrency; $idx++) {
-    $ps = [powershell]::Create().AddScript($scriptBlock).AddArgument($BaseUrl).AddArgument($OrderId).AddArgument($BearerToken).AddArgument($idemKey).AddArgument($idx)
+    $ps = [powershell]::Create().AddScript($scriptBlock).AddArgument($BaseUrl).AddArgument($OrderId).AddArgument($idemKey).AddArgument($UserRole).AddArgument($bodyJson).AddArgument($idx)
     $ps.RunspacePool = $pool
     $tasks += [PSCustomObject]@{
       PowerShell = $ps
