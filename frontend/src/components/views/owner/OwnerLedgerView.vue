@@ -44,7 +44,7 @@ const pageEyebrow = computed(() =>
   isOwner.value ? 'Nadira Cafe & Resto · Owner' : 'Nadira Cafe & Resto · Shift Kasir'
 )
 const pageTitle = computed(() =>
-  isOwner.value ? 'Laporan Keuangan & Buku Kas' : 'Rekonsiliasi Ledger Shift'
+  isOwner.value ? t('ledger.titleOwner') : t('ledger.titleCashier')
 )
 const canExportCsv = computed(() => isOwner.value)
 const canManualEntry = computed(() => isOwner.value || normalizedRole.value === 'CASHIER')
@@ -188,13 +188,13 @@ function exportCsv(): void {
     <!-- KPI Ringkasan -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Total {{ t('ledger.cashIn') }}</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('ledger.cashIn') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-800">{{ formatIdr(totalIn) }}</p>
         <p class="mt-2 text-xs text-stone-500">Akumulasi POS &amp; kas masuk</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Total {{ t('ledger.cashOut') }}</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('ledger.cashOut') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-800">{{ formatIdr(totalOut) }}</p>
         <p class="mt-2 text-xs text-stone-500">Bahan, operasional &amp; refund</p>
       </div>
@@ -271,7 +271,7 @@ function exportCsv(): void {
           type="submit"
           class="h-10 rounded-lg bg-[#1E1713] px-4 text-xs font-semibold text-white transition hover:bg-[#332720]"
         >
-          Simpan Catatan
+          {{ t('ledger.saveNote') }}
         </button>
       </div>
     </form>

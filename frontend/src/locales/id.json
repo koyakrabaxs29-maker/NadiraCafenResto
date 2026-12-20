@@ -16,8 +16,11 @@
                 "ledgerShift":  "Ledger Shift",
                 "devDiagnostics":  "Diagnostik \u0026 RBAC",
                 "opsThresholds":  "Ambang Batas Ops",
-                "reservations":  "Reservasi",
-                "staff":  "Manajemen Staf"
+                "home":  "Home",
+                "ledger":  "Laporan Keuangan",
+                "menu":  "Katalog Menu",
+                "staff":  "Manajemen Staf",
+                "reservations":  "Reservasi"
             },
     "reservations":  {
                          "title":  "Reservasi Meja \u0026 Pre-Order",
@@ -51,7 +54,14 @@
               },
     "overview":  {
                      "title":  "Ringkasan Owner",
-                     "subtitle":  "Pantau performa penjualan, kas, dan operasional harian."
+                     "subtitle":  "Pantau performa penjualan, kas, dan operasional harian.",
+                     "businessSummary":  "Ringkasan Bisnis \u0026 Operasional",
+                     "cashInToday":  "Uang Masuk (Hari Ini)",
+                     "cashOutToday":  "Uang Keluar (Hari Ini)",
+                     "netCashBalance":  "Saldo Bersih Kas",
+                     "connected":  "Terhubung",
+                     "fallbackMode":  "Mode Fallback",
+                     "mutationHint":  "Mutasi ringkas uang masuk, belanja operasional, dan refund."
                  },
     "ledger":  {
                    "titleOwner":  "Laporan Keuangan \u0026 Buku Kas",
@@ -59,6 +69,7 @@
                    "exportCsv":  "Ekspor CSV",
                    "cashIn":  "Uang Masuk",
                    "cashOut":  "Uang Keluar",
-                   "netBalance":  "Saldo Bersih"
+                   "netBalance":  "Saldo Bersih",
+                   "saveNote":  "Simpan Catatan"
                }
 }

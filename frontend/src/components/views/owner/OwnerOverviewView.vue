@@ -84,7 +84,7 @@ function formatNumber(value: number): string {
           Nadira Cafe &amp; Resto · {{ role }}
         </p>
         <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-          Ringkasan Bisnis &amp; Operasional
+          {{ t('overview.businessSummary') }}
         </h2>
         <div class="mt-1 h-[2px] w-16 rounded-full bg-[#C99A6B]" />
       </div>
@@ -93,7 +93,7 @@ function formatNumber(value: number): string {
     <!-- Rekap Uang Masuk, Keluar & Saldo Bersih -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Uang Masuk (Hari Ini)</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('overview.cashInToday') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-800">
           {{ formatIdr(cashInAmount) }}
         </p>
@@ -103,7 +103,7 @@ function formatNumber(value: number): string {
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Uang Keluar (Hari Ini)</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('overview.cashOutToday') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-800">
           {{ formatIdr(cashOutAmount) }}
         </p>
@@ -113,7 +113,7 @@ function formatNumber(value: number): string {
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Saldo Bersih Kas</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('overview.netCashBalance') }}</p>
         <p
           class="mt-2 text-2xl font-semibold tabular-nums"
           :class="netCashflow >= 0 ? 'text-stone-900' : 'text-rose-800'"
@@ -129,7 +129,7 @@ function formatNumber(value: number): string {
         <div>
           <p class="text-xs font-medium text-stone-500">Backend &amp; Rekonsiliasi</p>
           <p class="mt-2 text-lg font-semibold text-stone-900">
-            {{ isApiHealthy ? 'Terhubung' : 'Mode Fallback' }}
+            {{ isApiHealthy ? t('overview.connected') : t('overview.fallbackMode') }}
           </p>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
@@ -172,7 +172,7 @@ function formatNumber(value: number): string {
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
         <div>
           <h3 class="text-sm font-semibold text-stone-900">Rangkuman Arus Kas Terbaru</h3>
-          <p class="text-xs text-stone-500">Mutasi ringkas uang masuk, belanja operasional, dan refund.</p>
+          <p class="text-xs text-stone-500">{{ t('overview.mutationHint') }}</p>
         </div>
 
         <div class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs">

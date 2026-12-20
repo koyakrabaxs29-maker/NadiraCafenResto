@@ -16,8 +16,11 @@
                 "ledgerShift":  "Shift Ledger",
                 "devDiagnostics":  "Diagnostics \u0026 RBAC",
                 "opsThresholds":  "Ops Thresholds",
-                "reservations":  "Reservations",
-                "staff":  "Staff Management"
+                "home":  "Home",
+                "ledger":  "Financial Reports",
+                "menu":  "Menu Catalog",
+                "staff":  "Staff Management",
+                "reservations":  "Reservations"
             },
     "reservations":  {
                          "title":  "Table Reservations \u0026 Pre-Order",
@@ -51,7 +54,14 @@
               },
     "overview":  {
                      "title":  "Owner Overview",
-                     "subtitle":  "Monitor sales performance, cash flow, and daily operations."
+                     "subtitle":  "Monitor sales performance, cash flow, and daily operations.",
+                     "businessSummary":  "Business \u0026 Operations Summary",
+                     "cashInToday":  "Cash In (Today)",
+                     "cashOutToday":  "Cash Out (Today)",
+                     "netCashBalance":  "Net Cash Balance",
+                     "connected":  "Connected",
+                     "fallbackMode":  "Fallback Mode",
+                     "mutationHint":  "Compact summary of cash in, operational spend, and refunds."
                  },
     "ledger":  {
                    "titleOwner":  "Financial Report \u0026 Cash Ledger",
@@ -59,6 +69,7 @@
                    "exportCsv":  "Export CSV",
                    "cashIn":  "Cash In",
                    "cashOut":  "Cash Out",
-                   "netBalance":  "Net Balance"
+                   "netBalance":  "Net Balance",
+                   "saveNote":  "Save Note"
                }
 }
