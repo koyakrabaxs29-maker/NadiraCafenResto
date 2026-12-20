@@ -161,18 +161,23 @@ function exportCsv(): void {
     <!-- Banner Editorial -->
     <div class="relative overflow-hidden rounded-2xl border border-[#2C221B] bg-gradient-to-r from-[#14100D] via-[#1E1713] to-[#2B2019] px-6 py-6 text-white shadow-sm">
       <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#C99A6B]/15 blur-2xl" />
-      <div class="relative flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-1.5">
+      <div class="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div class="flex flex-col gap-2">
           <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
             {{ pageEyebrow }}
           </p>
           <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
             {{ pageTitle }}
           </h2>
-          <div class="h-[2px] w-16 rounded-full bg-[#C99A6B]" />
+          <div class="mt-1 h-[2px] w-16 rounded-full bg-[#C99A6B]" />
         </div>
 
-        <button v-if="canExportCsv" type="button" class="rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25" @click="exportCsv">
+        <button
+          v-if="canExportCsv"
+          type="button"
+          class="self-start rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25 sm:self-center"
+          @click="exportCsv"
+        >
           Ekspor CSV
         </button>
       </div>
