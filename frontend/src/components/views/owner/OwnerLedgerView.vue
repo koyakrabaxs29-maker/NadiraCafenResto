@@ -312,7 +312,7 @@ function exportCsv(): void {
             class="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-stone-700 outline-none focus:border-[#8C5828]"
           >
             <option v-for="ch in channels" :key="ch" :value="ch">
-              {{ ch === 'ALL' ? '{{ t('ledger.allChannels') }}' : ch }}
+              {{ ch === 'ALL' ? t('ledger.allChannels') : ch }}
             </option>
           </select>
         </div>
