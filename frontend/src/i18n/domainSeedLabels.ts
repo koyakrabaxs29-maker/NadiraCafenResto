@@ -21,6 +21,7 @@ const DESCRIPTION_MAP: Record<string, string> = {
   'Koreksi item pesanan #ORD-108': 'Order item correction #ORD-108',
   'Meja T-04 · Dine-in': 'Table T-04 · Dine-in',
   'Meja T-11 · Resto & Pastry': 'Table T-11 · Resto & Pastry',
+  'Meja T-02 · Sarapan & Kopi': 'Table T-02 · Breakfast & Coffee',
   'Minta area dekat jendela': 'Requesting seat near window',
 }
 
