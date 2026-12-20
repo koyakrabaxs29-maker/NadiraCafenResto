@@ -9,14 +9,15 @@
                 "ownerMenu":  "Menu Management",
                 "ownerStaff":  "Staff Management",
                 "ownerRefundAudit":  "Refund Audit",
-                "reservations":  "Reservations",
                 "tablesFloor":  "Floor Plan",
                 "barQueue":  "Barista Queue",
                 "kitchenQueue":  "Chef Queue",
                 "posRefund":  "POS \u0026 Refund",
                 "ledgerShift":  "Shift Ledger",
                 "devDiagnostics":  "Diagnostics \u0026 RBAC",
-                "opsThresholds":  "Ops Thresholds"
+                "opsThresholds":  "Ops Thresholds",
+                "reservations":  "Reservations",
+                "staff":  "Staff Management"
             },
     "reservations":  {
                          "title":  "Table Reservations \u0026 Pre-Order",
@@ -43,7 +44,10 @@
                   "menu":  "Menu",
                   "close":  "Close",
                   "accountPrefix":  "Account",
-                  "languageAria":  "Language switcher"
+                  "languageAria":  "Language switcher",
+                  "brandSub":  "Cafe POS \u0026 Operations",
+                  "activeRolePrefix":  "Active role:",
+                  "accountMenuLabel":  "Operational Account"
               },
     "overview":  {
                      "title":  "Owner Overview",

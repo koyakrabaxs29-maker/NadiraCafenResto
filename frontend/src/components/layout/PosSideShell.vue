@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { setAppLocale, type SupportedLocale } from '../../i18n'
+import { i18n, setAppLocale, type SupportedLocale } from '../../i18n'
 // [Oultra29] Path aset publik agar tidak gagal di-resolve saat file belum disalin
 const logoSrc = `${import.meta.env.BASE_URL}logo-nadira.png`
 // [Oultra29] Shell navigasi 6 peran dengan header tinggi & side navbar putih ala referensi
@@ -37,6 +37,7 @@ function onLocaleChange(event: Event): void {
   const target = event.target as HTMLSelectElement | null
   const val = (target?.value === 'en' ? 'en' : 'id') as SupportedLocale
   locale.value = val
+  ;(i18n.global.locale as { value: SupportedLocale }).value = val
   setAppLocale(val)
 }
 
@@ -281,7 +282,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           <!-- [Oultra29] Kontrol ganti akun khusus mobile di dalam side navbar -->
           <div class=" border-neutral-200 px-5 py-3.5 sm:hidden">
             <label for="drawer-role-switcher" class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-              Akun Operasional
+              {{ t('shell.accountMenuLabel') }}
             </label>
             <select
               id="drawer-role-switcher"
@@ -319,7 +320,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
           <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
             <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
-            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole) }}</p>
+            <p class="mt-0.5">{{ t('shell.activeRolePrefix') }} {{ roleLabel(normalizedRole) }}</p>
           </div>
         </aside>
       </div>

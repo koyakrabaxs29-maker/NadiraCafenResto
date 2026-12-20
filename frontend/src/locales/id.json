@@ -9,14 +9,15 @@
                 "ownerMenu":  "Manajemen Menu",
                 "ownerStaff":  "Manajemen Staf",
                 "ownerRefundAudit":  "Audit Refund",
-                "reservations":  "Reservasi",
                 "tablesFloor":  "Denah Meja",
                 "barQueue":  "Antrean Barista",
                 "kitchenQueue":  "Antrean Chef",
                 "posRefund":  "Kasir \u0026 Refund",
                 "ledgerShift":  "Ledger Shift",
                 "devDiagnostics":  "Diagnostik \u0026 RBAC",
-                "opsThresholds":  "Ambang Batas Ops"
+                "opsThresholds":  "Ambang Batas Ops",
+                "reservations":  "Reservasi",
+                "staff":  "Manajemen Staf"
             },
     "reservations":  {
                          "title":  "Reservasi Meja \u0026 Pre-Order",
@@ -43,7 +44,10 @@
                   "menu":  "Menu",
                   "close":  "Tutup",
                   "accountPrefix":  "Akun",
-                  "languageAria":  "Ganti bahasa"
+                  "languageAria":  "Ganti bahasa",
+                  "brandSub":  "POS \u0026 Operasional Kafe",
+                  "activeRolePrefix":  "Peran aktif:",
+                  "accountMenuLabel":  "Akun Operasional"
               },
     "overview":  {
                      "title":  "Ringkasan Owner",
