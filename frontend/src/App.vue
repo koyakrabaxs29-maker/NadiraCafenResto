@@ -222,14 +222,6 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
   else outcome.value = { status: 'error', httpStatus: 404, message: 'Order tidak ditemukan.' }
 }
 
-// [Oultra29] Alihkan section otomatis saat peran aktif berubah
-watch(role, (nextRole) => {
-  const normalized = normalizeRole(nextRole.toLowerCase())
-  const meta = ROLE_NAV[normalized]
-  if (meta) {
-    section.value = meta.defaultView as typeof section.value
-  }
-}, { immediate: true })
 </script>
 
 <template>
