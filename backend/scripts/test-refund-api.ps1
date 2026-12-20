@@ -25,38 +25,22 @@ function Invoke-RefundRequest {
     [string]$JsonBody
   )
 
-  try {
-    $resp = Invoke-WebRequest -Method Post -Uri $Url -Headers $Headers -ContentType 'application/json' -Body $JsonBody -UseBasicParsing
-    return [pscustomobject]@{
-      StatusCode = [int]$resp.StatusCode
-      Replayed   = [string]$resp.Headers['X-Idempotency-Replayed']
-      Body       = ($resp.Content | ConvertFrom-Json)
+  $resp = Invoke-WebRequest -Method Post -Uri $Url -Headers $Headers `
+    -ContentType 'application/json' -Body $JsonBody -SkipHttpErrorCheck
+
+  $parsed = $null
+  if ($resp.Content) {
+    try {
+      $parsed = $resp.Content | ConvertFrom-Json
+    } catch {
+      $parsed = $resp.Content
     }
-  } catch [System.Net.WebException] {
-    $webResp = $_.Exception.Response
-    if (-not $webResp) { throw }
-    $code = [int]$webResp.StatusCode
-    $reader = New-Object System.IO.StreamReader($webResp.GetResponseStream())
-    $raw = $reader.ReadToEnd()
-    $reader.Close()
-    return [pscustomobject]@{
-      StatusCode = $code
-      Replayed   = [string]$webResp.Headers['X-Idempotency-Replayed']
-      Body       = if ($raw) { $raw | ConvertFrom-Json } else { $null }
-    }
-  } catch {
-    # PowerShell 7+ HttpResponseException
-    $ex = $_.Exception
-    if ($ex.Response) {
-      $code = [int]$ex.Response.StatusCode
-      $raw = $ex.Response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-      return [pscustomobject]@{
-        StatusCode = $code
-        Replayed   = ''
-        Body       = if ($raw) { $raw | ConvertFrom-Json } else { $null }
-      }
-    }
-    throw
+  }
+
+  return [pscustomobject]@{
+    StatusCode = [int]$resp.StatusCode
+    Replayed   = [string]$resp.Headers['X-Idempotency-Replayed']
+    Body       = $parsed
   }
 }
 
