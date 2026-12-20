@@ -104,6 +104,17 @@ const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?:
   return allNavItems.value.slice(0, 1)
 })
 
+// [Oultra29] Helper label peran aman dengan fallback alias/case
+function roleLabel(roleValue: StaffRole | string | undefined): string {
+  const upper = String(roleValue ?? 'OWNER').trim().toUpperCase()
+  const aliasMap: Record<string, StaffRole> = {
+    BAR: 'BARISTA',
+    KITCHEN: 'CHEF',
+    KASIR: 'CASHIER',
+  }
+  const resolved = (aliasMap[upper] ?? upper) as StaffRole
+  return roleMeta[resolved]?.label ?? 'Owner'
+}
 function onRoleChange(event: Event): void {
   const target = event.target as HTMLSelectElement
   emit('update:activeRole', target.value as StaffRole)
@@ -176,7 +187,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           @change="onRoleChange"
         >
           <option v-for="r in props.roleOptions" :key="r" :value="r">
-            Akun: {{ roleMeta[r].label }}
+            Akun: {{ roleLabel(r) }}
           </option>
         </select>
       </div>
@@ -241,7 +252,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
           <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
             <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
-            <p class="mt-0.5">Peran aktif: {{ roleMeta[normalizedRole.value].label }}</p>
+            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole.value) }}</p>
           </div>
         </aside>
       </div>
