@@ -223,7 +223,7 @@ function exportCsv(): void {
     <form v-if="canManualEntry" class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs" @submit.prevent="submitEntry">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-semibold text-stone-900">Catat Mutasi Kas Manual</h3>
+          <h3 class="text-sm font-semibold text-stone-900">{{ t('ledger.manualTitle') }}</h3>
           <p class="text-xs text-stone-500">Tambahkan pemasukan tambahan atau pengeluaran operasional harian.</p>
         </div>
       </div>
@@ -263,7 +263,7 @@ function exportCsv(): void {
         <input
           v-model="draftDescription"
           type="text"
-          placeholder="Keterangan singkat"
+          :placeholder="t('ledger.shortNotePlaceholder')"
           class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
         />
 
@@ -355,7 +355,7 @@ function exportCsv(): void {
             </tr>
             <tr v-if="filteredEntries.length === 0">
               <td colspan="7" class="py-8 text-center text-stone-400">
-                Tidak ada data pembukuan yang sesuai dengan filter.
+                {{ t('ledger.emptyFilter') }}
               </td>
             </tr>
           </tbody>

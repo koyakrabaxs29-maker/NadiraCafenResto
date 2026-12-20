@@ -245,7 +245,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           @change="onRoleChange"
         >
           <option v-for="r in props.roleOptions" :key="r" :value="r">
-            Akun: {{ roleLabel(r) }}
+            {{ t('shell.accountPrefix') }}: {{ roleLabel(r) }}
           </option>
         </select>
       </div>
@@ -291,7 +291,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
               @change="onRoleChange"
             >
               <option v-for="r in props.roleOptions" :key="r" :value="r">
-                Akun: {{ typeof roleLabel === 'function' ? roleLabel(r) : r }}
+                {{ t('shell.accountPrefix') }}: {{ typeof roleLabel === 'function' ? roleLabel(r) : r }}
               </option>
             </select>
           </div>

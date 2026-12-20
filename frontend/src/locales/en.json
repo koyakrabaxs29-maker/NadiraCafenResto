@@ -27,18 +27,25 @@
                          "newTitle":  "Create New Reservation",
                          "zoneHint":  "Auto zone:",
                          "preOrderEstimate":  "Pre-Order Estimate:",
-                         "tableLabel":  "Table",
                          "customerLabel":  "Guest Name",
                          "guestLabel":  "Guests",
                          "arrivalLabel":  "Arrival Time",
                          "preOrderOptional":  "Pre-Order Menu Items (Optional)",
                          "preOrderEmptyHint":  "Leave empty if ordering on site",
-                         "notesPlaceholder":  "Optional notes (e.g. high chair / nut allergy)",
                          "saveBtn":  "Save Reservation",
                          "listTitle":  "Scheduled Reservations",
                          "listSubtitle":  "Manage guest arrivals, Waitress zones, and table pre-orders.",
                          "checkIn":  "Check-In",
-                         "cancel":  "Cancel"
+                         "cancel":  "Cancel",
+                         "tableLabel":  "Table Reservation",
+                         "guestName":  "Guest Name",
+                         "guestCount":  "Guests",
+                         "arrivalTime":  "Arrival Time",
+                         "preOrderList":  "Pre-Order Menu Items (Optional)",
+                         "notesPlaceholder":  "Additional notes (optional, e.g. high chair / nut allergy)",
+                         "confirmed":  "Confirmed",
+                         "waiting":  "Pending",
+                         "none":  "None"
                      },
     "common":  {
                    "language":  "Language"
@@ -61,7 +68,13 @@
                      "netCashBalance":  "Net Cash Balance",
                      "connected":  "Connected",
                      "fallbackMode":  "Fallback Mode",
-                     "mutationHint":  "Compact summary of cash in, operational spend, and refunds."
+                     "mutationHint":  "Compact summary of cash in, operational spend, and refunds.",
+                     "cashRatioTitle":  "Expense Proportion vs Income",
+                     "recentCashflow":  "Recent Cashflow Summary",
+                     "bookkeeping":  "Ledger",
+                     "refundAudit":  "Refund Audit",
+                     "outRatio":  "Outflow ratio {pct}% of cash in",
+                     "menuCardDesc":  "Manage Coffee, Resto, and Pastry menu items and stock availability."
                  },
     "ledger":  {
                    "titleOwner":  "Financial Report \u0026 Cash Ledger",
@@ -70,6 +83,11 @@
                    "cashIn":  "Cash In",
                    "cashOut":  "Cash Out",
                    "netBalance":  "Net Balance",
-                   "saveNote":  "Save Note"
+                   "saveNote":  "Save Note",
+                   "manualTitle":  "Record Manual Cash Mutation",
+                   "manualSub":  "Add extra income or daily operational expenses.",
+                   "shortNotePlaceholder":  "Short note",
+                   "expenseRatio":  "Expense Ratio",
+                   "emptyFilter":  "No ledger entries match the current filter."
                }
 }

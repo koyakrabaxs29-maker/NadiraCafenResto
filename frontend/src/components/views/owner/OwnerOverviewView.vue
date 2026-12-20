@@ -121,7 +121,7 @@ function formatNumber(value: number): string {
           {{ netCashflow >= 0 ? '+' : '' }}{{ formatIdr(netCashflow) }}
         </p>
         <p class="mt-2 text-xs text-stone-500">
-          Rasio keluar {{ outRatioPercent }}% dari uang masuk
+          {{ t('overview.outRatio', { pct: outRatioPercent }) }}
         </p>
       </div>
 
@@ -154,7 +154,7 @@ function formatNumber(value: number): string {
     <!-- Bar Rasio Kas Masuk vs Keluar -->
     <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-semibold text-stone-800">Proporsi Beban Kas Terhadap Pemasukan</span>
+        <span class="font-semibold text-stone-800">{{ t('overview.cashRatioTitle') }}</span>
         <span class="tabular-nums text-stone-500">
           Keluar {{ formatIdr(cashOutAmount) }} / Masuk {{ formatIdr(cashInAmount) }} ({{ outRatioPercent }}%)
         </span>
@@ -167,11 +167,11 @@ function formatNumber(value: number): string {
       </div>
     </div>
 
-    <!-- Rangkuman Arus Kas Terbaru -->
+    <!-- {{ t('overview.recentCashflow') }} -->
     <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
         <div>
-          <h3 class="text-sm font-semibold text-stone-900">Rangkuman Arus Kas Terbaru</h3>
+          <h3 class="text-sm font-semibold text-stone-900">{{ t('overview.recentCashflow') }}</h3>
           <p class="text-xs text-stone-500">{{ t('overview.mutationHint') }}</p>
         </div>
 
@@ -249,7 +249,7 @@ function formatNumber(value: number): string {
           <span class="text-xs text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-stone-700">→</span>
         </div>
         <p class="mt-1.5 text-xs text-stone-500">
-          Kelola daftar menu Coffee, Resto, dan Pastry serta ketersediaan item.
+          {{ t('overview.menuCardDesc') }}
         </p>
       </button>
 

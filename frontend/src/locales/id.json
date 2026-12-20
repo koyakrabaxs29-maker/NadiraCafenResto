@@ -27,18 +27,25 @@
                          "newTitle":  "Buat Reservasi Baru",
                          "zoneHint":  "Zona otomatis:",
                          "preOrderEstimate":  "Estimasi Pre-Order:",
-                         "tableLabel":  "Reservasi Meja",
                          "customerLabel":  "Nama Pemesan",
                          "guestLabel":  "Jumlah Tamu",
                          "arrivalLabel":  "Jam Kedatangan",
                          "preOrderOptional":  "Daftar Menu yang Akan Dipesan (Opsional)",
                          "preOrderEmptyHint":  "Kosongkan bila tamu pesan di tempat",
-                         "notesPlaceholder":  "Catatan tambahan (opsional, mis. kursi bayi / alergi kacang)",
                          "saveBtn":  "Simpan Reservasi",
                          "listTitle":  "Daftar Reservasi Terjadwal",
                          "listSubtitle":  "Kelola status kedatangan tamu, zona Waitress, dan pre-order meja.",
                          "checkIn":  "Check-In",
-                         "cancel":  "Batal"
+                         "cancel":  "Batal",
+                         "tableLabel":  "Reservasi Meja",
+                         "guestName":  "Nama Pemesan",
+                         "guestCount":  "Jumlah Tamu",
+                         "arrivalTime":  "Jam Kedatangan",
+                         "preOrderList":  "Daftar Menu yang Akan Dipesan (Opsional)",
+                         "notesPlaceholder":  "Catatan tambahan (opsional, mis. kursi bayi / alergi kacang)",
+                         "confirmed":  "Dikonfirmasi",
+                         "waiting":  "Menunggu",
+                         "none":  "Tidak ada"
                      },
     "common":  {
                    "language":  "Bahasa"
@@ -61,7 +68,13 @@
                      "netCashBalance":  "Saldo Bersih Kas",
                      "connected":  "Terhubung",
                      "fallbackMode":  "Mode Fallback",
-                     "mutationHint":  "Mutasi ringkas uang masuk, belanja operasional, dan refund."
+                     "mutationHint":  "Mutasi ringkas uang masuk, belanja operasional, dan refund.",
+                     "cashRatioTitle":  "Proporsi Beban Kas Terhadap Pemasukan",
+                     "recentCashflow":  "Rangkuman Arus Kas Terbaru",
+                     "bookkeeping":  "Pembukuan",
+                     "refundAudit":  "Audit Refund",
+                     "outRatio":  "Rasio keluar {pct}% dari uang masuk",
+                     "menuCardDesc":  "Kelola daftar menu Coffee, Resto, dan Pastry serta ketersediaan item."
                  },
     "ledger":  {
                    "titleOwner":  "Laporan Keuangan \u0026 Buku Kas",
@@ -70,6 +83,11 @@
                    "cashIn":  "Uang Masuk",
                    "cashOut":  "Uang Keluar",
                    "netBalance":  "Saldo Bersih",
-                   "saveNote":  "Simpan Catatan"
+                   "saveNote":  "Simpan Catatan",
+                   "manualTitle":  "Catat Mutasi Kas Manual",
+                   "manualSub":  "Tambahkan pemasukan tambahan atau pengeluaran operasional harian.",
+                   "shortNotePlaceholder":  "Keterangan singkat",
+                   "expenseRatio":  "Rasio Beban",
+                   "emptyFilter":  "Tidak ada data pembukuan yang sesuai dengan filter."
                }
 }
