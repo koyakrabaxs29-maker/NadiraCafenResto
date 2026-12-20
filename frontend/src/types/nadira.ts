@@ -6,6 +6,7 @@ export type NavSectionId =
   | 'owner-menu'
   | 'owner-staff'
   | 'owner-refund-audit'
+  | 'reservations'
   | 'pos-refund'
   | 'tables-floor'
   | 'bar-queue'
