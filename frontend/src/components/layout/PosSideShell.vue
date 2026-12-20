@@ -1,95 +1,85 @@
-<!-- PosSideShell.vue — Burger Drawer dengan akun CHEF dan BARISTA terpisah -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { NavSectionId, StaffRole, ThresholdLevel } from '../../types/nadira'
+// [Oultra29] Shell navigasi 6 peran dengan header tinggi & side navbar putih ala referensi
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { NavSectionId, StaffRole } from '../../types/nadira'
 
 const props = withDefaults(
   defineProps<{
-    activeSection?: NavSectionId
-    activeRole?: StaffRole
-    apiHealthy?: boolean
-    backupAgeLabel?: string
-    overallLevel?: ThresholdLevel
-    seedCount?: number
-    closeoutStatus?: 'CLOSED' | 'HOLD_REVIEW'
+    activeRole: StaffRole
+    activeSection: NavSectionId
+    roleOptions?: StaffRole[]
+    brandTitle?: string
+    brandSubtitle?: string
   }>(),
   {
-    activeSection: 'pos-refund',
-    activeRole: 'OWNER',
-    apiHealthy: true,
-    backupAgeLabel: '0.7h OK',
-    overallLevel: 'OK',
-    seedCount: 6,
-    closeoutStatus: 'CLOSED',
-  },
+    roleOptions: () => ['OWNER', 'WAITER', 'BARISTA', 'CHEF', 'CASHIER', 'DEVELOPER'],
+    brandTitle: 'Nadira Cafe & Resto',
+    brandSubtitle: 'Workspace Operasional',
+  }
 )
 
 const emit = defineEmits<{
-  (e: 'update:activeSection', section: NavSectionId): void
-  (e: 'update:activeRole', role: StaffRole): void
-  (e: 'open-quick-refund'): void
+  'update:activeRole': [role: StaffRole]
+  'update:activeSection': [section: NavSectionId]
 }>()
 
-const drawerOpen = ref<boolean>(false)
+const drawerOpen = ref(false)
 
 const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = {
   OWNER: {
     label: 'Owner',
     allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff'],
   },
-  CASHIER: {
-    label: 'CASHIER',
-    allowed: ['pos-refund', 'tables-floor', 'kitchen-queue', 'bar-queue'],
-  },
   WAITER: {
     label: 'Waiter',
-    allowed: ['tables-floor', 'pos-refund', 'kitchen-queue', 'bar-queue'],
-  },
-  CHEF: {
-    label: 'Dapur (CHEF)',
-    allowed: ['kitchen-queue'],
+    allowed: ['tables-floor', 'pos-refund'],
   },
   BARISTA: {
-    label: 'BARISTA',
+    label: 'Barista',
     allowed: ['bar-queue'],
   },
-    DEVELOPER: {
-      label: 'Developer (Break-Glass)',
-      allowed: ['dev-diagnostics', 'ops-thresholds', 'owner-refund-audit'],
-    },
+  CHEF: {
+    label: 'Chef',
+    allowed: ['kitchen-queue'],
+  },
+  CASHIER: {
+    label: 'Cashier',
+    allowed: ['pos-refund', 'tables-floor', 'owner-ledger'],
+  },
+  DEVELOPER: {
+    label: 'Developer',
+    allowed: ['dev-diagnostics', 'ops-thresholds', 'owner-refund-audit'],
+  },
 }
 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
-  { id: 'owner-overview', label: 'Home' },
-  { id: 'owner-ledger', label: 'Laporan Keuangan' },
-  { id: 'owner-menu', label: 'Katalog Menu' },
-  { id: 'owner-staff', label: 'Manajemen Staf' },
-  { id: 'owner-refund-audit', label: 'Audit Refund' },
-  { id: 'dev-diagnostics', label: 'Diagnostik & RBAC' },
-  { id: 'pos-refund' as const, label: 'CASHIER & Refund', hint: 'Struk, katalog, lock & replay', badge: 'LIVE' },
-  { id: 'tables-floor' as const, label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
-  { id: 'kitchen-queue' as const, label: 'Antrean Dapur', hint: 'Akun CHEF · area masak', badge: 'KIT' },
-  { id: 'bar-queue' as const, label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BARISTA' },
+  { id: 'owner-overview', label: 'Home', hint: 'Ringkasan harian, mingguan, bulanan & tahunan' },
+  { id: 'owner-ledger', label: 'Laporan Keuangan', hint: 'Pembukuan, filter periode & audit refund' },
+  { id: 'owner-menu', label: 'Katalog Menu', hint: 'Kelola makanan, minuman, harga & stok' },
+  { id: 'owner-staff', label: 'Manajemen Staf', hint: 'Absensi, akun staf & kontrol shift' },
+  { id: 'pos-refund', label: 'CASHIER & Refund', hint: 'Kasir, struk & refund', badge: 'LIVE' },
+  { id: 'tables-floor', label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
+  { id: 'kitchen-queue', label: 'Antrean Dapur', hint: 'Akun CHEF · area masak', badge: 'KIT' },
+  { id: 'bar-queue', label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BAR' },
+  { id: 'owner-refund-audit', label: 'Audit Refund', hint: 'Riwayat idempotency & RBAC' },
+  { id: 'ops-thresholds', label: 'Ops Thresholds', hint: 'Batas operasional break-glass' },
+  { id: 'dev-diagnostics', label: 'Diagnostik & RBAC', hint: 'Header Fastify & status sesi' },
 ])
 
-// [Oultra29] 4 tab utama workspace Owner
-const ownerNavItems: Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }> = [
-  { id: 'owner-overview', label: 'Home' },
-  { id: 'owner-ledger', label: 'Laporan Keuangan' },
-  { id: 'owner-menu', label: 'Katalog Menu' },
-  { id: 'owner-staff', label: 'Manajemen Staf' },
-]
 const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => {
   const allowed = roleMeta[props.activeRole].allowed
-  const base = allNavItems.value.filter((item) => allowed.includes(item.id))
-  const merged = props.activeRole === 'OWNER' ? [...ownerNavItems, ...base] : base
   const seen = new Set<NavSectionId>()
-  return merged.filter((item) => {
-    if (seen.has(item.id)) return false
+  return allNavItems.value.filter((item) => {
+    if (!allowed.includes(item.id) || seen.has(item.id)) return false
     seen.add(item.id)
     return true
   })
 })
+
+function onRoleChange(event: Event): void {
+  const target = event.target as HTMLSelectElement
+  emit('update:activeRole', target.value as StaffRole)
+}
 
 function choose(id: NavSectionId): void {
   emit('update:activeSection', id)
@@ -100,40 +90,48 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.key === 'Escape' && drawerOpen.value) drawerOpen.value = false
 }
 
-watch(drawerOpen, (open) => {
-  if (open) window.addEventListener('keydown', onKeyDown)
-  else window.removeEventListener('keydown', onKeyDown)
-})
-
+onMounted(() => window.addEventListener('keydown', onKeyDown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F4EFEA] text-[#241914]">
-    <header class="sticky top-0 z-30 flex h-12 items-center justify-between gap-2 border-b border-[#3D2A20] bg-[#241914] px-3 text-[#F5EFEA]">
-      <div class="flex min-w-0 items-center gap-2">
+  <header
+    class="sticky top-0 z-40 h-[72px] w-full border-b border-white/10 bg-[#121212] text-white"
+    style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;"
+  >
+    <div class="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-5">
+      <div class="flex min-w-0 items-center gap-4">
         <button
           type="button"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#5A4032] bg-[#33231B] hover:bg-[#442F24]"
           aria-label="Buka menu navigasi"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center bg-transparent text-white transition hover:text-[#E5C9A8] focus:outline-none"
           @click="drawerOpen = true"
         >
-          <span class="flex flex-col gap-1">
-            <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-            <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-            <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-          </span>
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
         </button>
 
-        <span class="truncate text-sm font-bold tracking-tight text-[#F6E7D7]"><span class="inline-flex items-center gap-2 whitespace-nowrap"><svg class="h-5 w-5 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg><span>Nadira Cafe &amp; Resto</span></span></span>
+        <button
+          type="button"
+          class="inline-flex shrink-0 items-center gap-2.5 bg-transparent text-left text-base font-extrabold tracking-tight text-white whitespace-nowrap"
+          @click="choose(visibleNavItems[0]?.id ?? 'owner-overview')"
+        >
+          <svg class="h-6 w-6 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg>
+          <span>{{ props.brandTitle }}</span>
+        </button>
 
-<nav class="ml-1 hidden items-center gap-1 xl:flex">
+        <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
           <button
             v-for="item in visibleNavItems"
             :key="item.id"
             type="button"
-            class="rounded-md px-2.5 py-1 text-xs font-semibold transition"
-            :class="activeSection === item.id ? 'bg-[#C89B6E] text-[#1D130E]' : 'text-[#DFCFC0] hover:bg-[#36251D]'"
+            class="whitespace-nowrap rounded-md px-3.5 py-2 text-[15px] font-semibold tracking-wide transition"
+            :class="
+              item.id === props.activeSection
+                ? 'bg-[#C99A6B] text-[#140E0A]'
+                : 'text-neutral-200 hover:bg-white/10 hover:text-white'
+            "
             @click="choose(item.id)"
           >
             {{ item.label }}
@@ -141,85 +139,84 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
         </nav>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
-        <label class="sr-only" for="role-select">Akun aktif</label>
+      <div class="flex shrink-0 items-center gap-3">
+        <label class="sr-only" for="role-switcher">Pilih Akun Peran</label>
         <select
-          id="role-select"
-          :value="activeRole"
-          class="rounded-md border border-[#5A4032] bg-[#33231B] px-2 py-1 font-mono text-[11px] font-semibold text-[#F6E7D7]"
-          @change="emit('update:activeRole', ($event.target as HTMLSelectElement).value as StaffRole)"
+          id="role-switcher"
+          :value="props.activeRole"
+          class="h-10 rounded-md border border-white/20 bg-[#1E1A17] px-3.5 text-sm font-semibold text-white outline-none transition focus:border-[#C99A6B]"
+          @change="onRoleChange"
         >
-          <option value="OWNER">Akun: Owner</option>
-          <option value="CASHIER">Akun: CASHIER</option>
-          <option value="WAITER">Akun: Waiter</option>
-          <option value="CHEF">Akun: CHEF (Dapur)</option>
-          <option value="BARISTA">Akun: BARISTA</option>
+          <option v-for="r in props.roleOptions" :key="r" :value="r">
+            Akun: {{ roleMeta[r].label }}
+          </option>
         </select>
-
-<span class="hidden rounded bg-[#33231B] px-2 py-0.5 font-mono text-[11px] text-[#D8B89A] md:inline">
-          {{ backupAgeLabel }}
-        </span>
-        
       </div>
-    </header>
+    </div>
+  </header>
 
-    <Teleport to="body">
+  <Teleport to="body">
+    <Transition name="fade">
       <div
         v-if="drawerOpen"
-        class="fixed inset-0 z-50 flex bg-black/65 backdrop-blur-[1px]"
+        class="fixed inset-0 z-50 flex bg-black/55 backdrop-blur-[1px]"
         @click.self="drawerOpen = false"
       >
-        <aside class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[#3D2A20] bg-[#241914] text-[#F5EFEA] shadow-2xl">
-          <div class="flex items-center justify-between border-b border-[#3D2A20] px-4 py-3.5">
-            <div>
-              <p class="text-sm font-bold text-[#F6E7D7]"><span class="inline-flex items-center gap-2 whitespace-nowrap"><svg class="h-5 w-5 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg><span>Nadira Cafe &amp; Resto</span></span></p>
-              
-            </div>
-            <button
-              type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#5A4032] bg-[#33231B] hover:bg-[#442F24]"
-              aria-label="Tutup menu navigasi"
-              @click="drawerOpen = false"
-            >
-              <span class="flex flex-col gap-1">
-                <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-                <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-                <span class="block h-0.5 w-4 bg-[#EAD8C8]" />
-              </span>
-            </button>
-          </div>
+        <aside
+          class="flex h-full w-[330px] max-w-[88vw] flex-col bg-white text-[#141414] shadow-2xl"
+          style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;"
+        >
+          <div class="flex h-[72px] items-center justify-between border-b border-neutral-200 px-5">
+            <div class="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                aria-label="Tutup menu navigasi"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center bg-transparent text-[#141414] transition hover:text-[#8C5828] focus:outline-none"
+                @click="drawerOpen = false"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
 
-          <div class="flex-1 space-y-1.5 p-3">
-            <button
-              v-for="item in visibleNavItems"
-              :key="item.id"
-              type="button"
-              class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition"
-              :class="activeSection === item.id ? 'bg-[#9A6B43]/30 text-[#FFF5EA] ring-1 ring-[#C89B6E]/60' : 'text-[#D6C5B5] hover:bg-[#33231B]'"
-              @click="choose(item.id)"
-            >
-              <div>
-                <p class="text-sm font-semibold">{{ item.label }}</p>
-                <p class="text-[11px] text-[#9E8773]">{{ item.hint }}</p>
+              <div class="flex min-w-0 items-center gap-2">
+                <svg class="h-6 w-6 shrink-0 text-[#2A1D15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg>
+                <span class="truncate text-[17px] font-extrabold tracking-tight text-[#141414]">
+                  {{ props.brandTitle }}
+                </span>
               </div>
-              <span class="rounded-full bg-[#19110D] px-2 py-0.5 font-mono text-[10px] text-[#E5C5A3]">
-                {{ item.badge }}
-              </span>
-            </button>
+            </div>
           </div>
 
-          <div class="border-t border-[#3D2A20] p-3">
-            <div class="rounded-xl bg-[#19110D] p-3 text-xs">
-              <p class="font-semibold text-[#E5C5A3]">Seed Protected ({{ seedCount }})</p>
-              <p class="mt-0.5 text-[11px] text-[#9E8773]">order_id = null dikunci dari refund.</p>
-            </div>
+          <div class="flex-1 overflow-y-auto px-5 py-4">
+            <ul class="divide-y divide-neutral-100">
+              <li v-for="item in visibleNavItems" :key="item.id">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between py-4 text-left transition"
+                  :class="
+                    item.id === props.activeSection
+                      ? 'text-[17px] font-extrabold text-[#141414]'
+                      : 'text-[16px] font-medium text-neutral-700 hover:text-[#141414]'
+                  "
+                  @click="choose(item.id)"
+                >
+                  <span>{{ item.label }}</span>
+                  <span
+                    v-if="item.id === props.activeSection"
+                    class="h-2.5 w-2.5 rounded-full bg-[#C99A6B]"
+                  />
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
+            <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
+            <p class="mt-0.5">Peran aktif: {{ roleMeta[props.activeRole].label }}</p>
           </div>
         </aside>
       </div>
-    </Teleport>
-
-    <main class="min-w-0 flex-1 p-3">
-      <slot />
-    </main>
-  </div>
+    </Transition>
+  </Teleport>
 </template>
