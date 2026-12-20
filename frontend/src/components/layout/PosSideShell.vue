@@ -66,14 +66,36 @@ const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: str
   { id: 'dev-diagnostics', label: 'Diagnostik & RBAC', hint: 'Header Fastify & status sesi' },
 ])
 
+// [Oultra29] Normalisasi role agar alias/case tidak membuat roleMeta kosong
+const normalizedRole = computed<StaffRole>(() => {
+  const upper = String(props.activeRole ?? 'OWNER').trim().toUpperCase()
+  const aliasMap: Record<string, StaffRole> = {
+    BAR: 'BARISTA',
+    KITCHEN: 'CHEF',
+    KASIR: 'CASHIER',
+  }
+  const resolved = aliasMap[upper] ?? upper
+  return (resolved in roleMeta ? resolved : 'OWNER') as StaffRole
+})
 const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => {
-  const allowed = roleMeta[props.activeRole].allowed
+  const meta = roleMeta[normalizedRole.value] ?? roleMeta.OWNER
+  const allowed = meta.allowed ?? []
   const seen = new Set<NavSectionId>()
-  return allNavItems.value.filter((item) => {
+  const items = allNavItems.value.filter((item) => {
     if (!allowed.includes(item.id) || seen.has(item.id)) return false
     seen.add(item.id)
     return true
   })
+  if (items.length > 0) return items
+  if (normalizedRole.value === 'OWNER') {
+    return [
+      { id: 'owner-overview', label: 'Home' },
+      { id: 'owner-ledger', label: 'Laporan Keuangan' },
+      { id: 'owner-menu', label: 'Katalog Menu' },
+      { id: 'owner-staff', label: 'Manajemen Staf' },
+    ]
+  }
+  return allNavItems.value.slice(0, 1)
 })
 
 function onRoleChange(event: Event): void {
@@ -213,7 +235,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
           <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
             <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
-            <p class="mt-0.5">Peran aktif: {{ roleMeta[props.activeRole].label }}</p>
+            <p class="mt-0.5">Peran aktif: {{ roleMeta[normalizedRole.value].label }}</p>
           </div>
         </aside>
       </div>
