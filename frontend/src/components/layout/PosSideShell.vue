@@ -23,7 +23,7 @@ const props = withDefaults(
   {
     roleOptions: () => ['OWNER', 'WAITER', 'BARISTA', 'CHEF', 'CASHIER', 'DEVELOPER'],
     brandTitle: 'Nadira Cafe & Resto',
-    brandSubtitle: 'Workspace Operasional',
+    brandSubtitle: t('nav.brandSubtitle'),
   }
 )
 
@@ -73,15 +73,15 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
   
   { id: 'owner-overview', label: t('nav.home'), hint: 'Ringkasan harian, mingguan, bulanan & tahunan' },
-  { id: 'owner-ledger', label: t('nav.ledger'), hint: 'Pembukuan, filter periode & audit refund' },
+  { id: 'owner-ledger', label: t('nav.ledger'), hint: t('nav.ledgerHint') },
   { id: 'owner-menu', label: t('nav.menu'), hint: 'Kelola makanan, minuman, harga & stok' },
   { id: 'owner-staff', label: t('nav.staff'), hint: 'Absensi, akun staf & kontrol shift' }, { id: 'reservations', label: t('nav.reservations'), hint: 'Meja & Pre-Order' },
   { id: 'pos-refund', label: 'CASHIER & Refund', hint: 'Kasir, struk & refund', badge: 'LIVE' },
   { id: 'tables-floor', label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
   { id: 'kitchen-queue', label: 'Antrean Dapur', hint: 'Akun CHEF · area masak', badge: 'KIT' },
   { id: 'bar-queue', label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BAR' },
-  { id: 'owner-refund-audit', label: 'Audit Refund', hint: 'Riwayat idempotency & RBAC' },
-  { id: 'ops-thresholds', label: 'Ops Thresholds', hint: 'Batas operasional break-glass' },
+  { id: 'owner-refund-audit', label: t('nav.refundAuditLabel'), hint: t('nav.refundAuditHint') },
+  { id: 'ops-thresholds', label: t('nav.opsThresholdsLabel'), hint: t('nav.opsThresholdsHint') },
   { id: 'dev-diagnostics', label: 'Diagnostik & RBAC', hint: 'Header Fastify & status sesi' },
 ])
 
@@ -109,7 +109,7 @@ const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?:
   if (normalizedRole.value === 'OWNER') {
     return [
       { id: 'owner-overview', label: t('nav.home'), hint: 'Ringkasan harian, mingguan, bulanan & tahunan' },
-      { id: 'owner-ledger', label: t('nav.ledger'), hint: 'Pembukuan, filter periode & audit refund' },
+      { id: 'owner-ledger', label: t('nav.ledger'), hint: t('nav.ledgerHint') },
       { id: 'owner-menu', label: t('nav.menu'), hint: 'Kelola makanan, minuman, harga & stok' },
       { id: 'owner-staff', label: t('nav.staff'), hint: 'Absensi, akun staf & kontrol shift' }, { id: 'reservations', label: t('nav.reservations'), hint: 'Meja & Pre-Order' },
     ]

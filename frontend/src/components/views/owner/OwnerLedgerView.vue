@@ -119,8 +119,8 @@ function submitEntry(): void {
     date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
     time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
     type: draftType.value,
-    category: draftCategory.value.trim() || (draftType.value === 'IN' ? 'Kas Masuk' : 'Kas Keluar'),
-    channel: draftChannel.value.trim() || 'Tunai',
+    category: draftCategory.value.trim() || (draftType.value === 'IN' ? t('ledger.defaultCashIn') : t('ledger.defaultCashOut')),
+    channel: draftChannel.value.trim() || t('ledger.defaultChannel'),
     description: draftDescription.value.trim() || t('ledger.defaultManualNote'),
     amount,
     actor: props.role || 'OWNER',
@@ -133,12 +133,12 @@ function submitEntry(): void {
 }
 
 function exportCsv(): void {
-  const header = ['ID', 'Tanggal', 'Jam', 'Jenis', 'Kategori', 'Kanal', 'Keterangan', 'Nominal', 'Petugas']
+  const header = t('ledger.csvHeader').split(',')
   const rows = filteredEntries.value.map((r) => [
     r.id,
     r.date,
     r.time,
-    r.type === 'IN' ? 'MASUK' : 'KELUAR',
+    r.type === 'IN' ? t('ledger.csvIn') : t('ledger.csvOut'),
     r.category,
     r.channel,
     r.description,
