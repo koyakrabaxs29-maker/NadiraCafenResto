@@ -1,23 +1,30 @@
 {
-  "lockedKeys": {
-    "overview.colTime": "Time",
-    "reservations.colTime": "Time",
-    "reservations.colAction": "Action",
-    "overview.activeOrdersHint": "{count} active / monitored orders"
-  },
-  "terms": {
-    "Jam": "Time",
-    "Waktu": "Time",
-    "Kategori": "Category",
-    "Aksi": "Action",
-    "Catatan": "Notes",
-    "Penjualan POS": "POS Sales",
-    "Belanja Bahan": "Ingredients & Supplies",
-    "Operasional": "Operations",
-    "Refund / Retur": "Refund / Return",
-    "Kas Kecil": "Petty Cash",
-    "Dikonfirmasi": "Confirmed",
-    "Menunggu": "Pending",
-    "Batal": "Cancelled"
-  }
+    "lockedKeys":  {
+                       "overview.colTime":  "Time",
+                       "reservations.colTime":  "Time",
+                       "reservations.colAction":  "Action",
+                       "overview.activeOrdersHint":  "{count} active / monitored orders"
+                   },
+    "terms":  {
+                  "Jam":  "Time",
+                  "Waktu":  "Time",
+                  "Kategori":  "Category",
+                  "Aksi":  "Action",
+                  "Catatan":  "Notes",
+                  "Penjualan POS":  "POS Sales",
+                  "Belanja Bahan":  "Ingredients \u0026 Supplies",
+                  "Operasional":  "Operations",
+                  "Refund / Retur":  "Refund / Return",
+                  "Dikonfirmasi":  "Confirmed",
+                  "Menunggu":  "Pending",
+                  "Batal":  "Cancelled",
+                  "Biji kopi house blend \u0026 susu":  "House blend coffee beans \u0026 milk",
+                  "Kas Kecil":  "Petty Cash",
+                  "Tunai":  "Cash",
+                  "Meja T-04 · Dine-in":  "Table T-04 · Dine-in",
+                  "Kemasan take-away \u0026 gas dapur":  "Take-away packaging \u0026 kitchen gas",
+                  "Meja T-11 · Resto \u0026 Pastry":  "Table T-11 · Resto \u0026 Pastry",
+                  "Koreksi item pesanan #ORD-108":  "Order item correction #ORD-108",
+                  "Minta area dekat jendela":  "Requesting seat near window"
+              }
 }
