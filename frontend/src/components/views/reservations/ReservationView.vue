@@ -32,12 +32,12 @@ export interface ReservationRecord {
 const props = withDefaults(
   defineProps<{
     role?: string
-  }>()
-const { t } = useI18n(),
+  }>(),
   {
     role: 'WAITER',
   }
 )
+const { t } = useI18n()
 
 const menuCatalog: ReservationMenuOption[] = [
   { id: 'M-01', name: 'Kopi Susu Gula Aren', price: 28000, category: 'Coffee' },
