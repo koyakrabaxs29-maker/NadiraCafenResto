@@ -141,3 +141,59 @@ export function useWaiterTableSession() {
     clearTableOrder,
   }
 }
+// [Oultra29] Alias kompatibilitas sesi meja aktif untuk MenuCatalogView.vue
+export interface TableDraftAddon {
+  id: string
+  name: string
+  price: number
+}
+
+export interface TableDraftItem {
+  sku: string
+  name: string
+  price: number
+  qty: number
+  station?: string
+  note?: string
+  selectedAddons?: TableDraftAddon[]
+}
+
+export const activeTableId = computed<string>(() => {
+  const s = (waiterTableSession as unknown as { value?: { id?: string; tableId?: string } }).value
+  return String(s?.id ?? s?.tableId ?? 'TBL-01')
+})
+
+export const activeTableLabel = computed<string>(() => {
+  const s = (waiterTableSession as unknown as { value?: { label?: string; id?: string } }).value
+  return String(s?.label ?? s?.id ?? activeTableId.value)
+})
+
+export const activeTableItems = computed<TableDraftItem[]>(() => {
+  const map = (ordersByTable as unknown as { value?: Record<string, TableDraftItem[]> }).value ?? {}
+  return map[activeTableId.value] ?? []
+})
+
+export const activeTableSubtotal = computed<number>(() =>
+  activeTableItems.value.reduce((sum, row) => {
+    const addonSum = (row.selectedAddons ?? []).reduce((acc, a) => acc + (Number(a.price) || 0), 0)
+    return sum + ((Number(row.price) || 0) + addonSum) * (Number(row.qty) || 0)
+  }, 0)
+)
+
+export function addItemToActiveTable(
+  tableId: string,
+  item: Omit<TableDraftItem, 'qty'> & { qty?: number }
+): void {
+  addItemToTable(tableId, { ...item, qty: item.qty ?? 1 } as never)
+}
+
+export function updateActiveTableItemQty(tableId: string, sku: string, nextQty: number): void {
+  const current = activeTableItems.value
+  const existing = current.find((r) => r.sku === sku)
+  if (!existing) return
+  updateTableItemQty(tableId, sku, nextQty - existing.qty)
+}
+
+export function clearActiveTableOrder(tableId: string): void {
+  clearTableOrder(tableId)
+}

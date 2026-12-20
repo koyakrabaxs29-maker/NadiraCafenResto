@@ -1,353 +1,634 @@
-<!-- [Oultra29] Katalog Menu terintegrasi alur Waiter & Meja Aktif -->
 <script setup lang="ts">
+// [Oultra29] Katalog Menu terpadu: CRUD + Add-On untuk OWNER & Order Per-Meja untuk WAITER
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  addItemToTable,
-  clearActiveWaiterTable,
-  clearTableOrder,
-  selectWaiterTable,
-  updateTableItemQty,
-  useWaiterTableSession,
+  ownerMenuItems,
+  saveOwnerMenu,
+  resetOwnerMenuSeed,
+  type MenuAddon,
+  type MenuCatalogItem,
+  type MenuCategory,
+  type MenuStation,
+} from '../../services/ownerMenuStore'
+import {
+  activeTableId,
+  activeTableLabel,
+  activeTableItems,
+  activeTableSubtotal,
+  addItemToActiveTable,
+  updateActiveTableItemQty,
+  clearActiveTableOrder,
 } from '../../services/waiterTableSession'
 
-type CatalogCategory = 'Coffee' | 'Resto' | 'Pastry' | 'Beverage'
-type CatalogStation = 'Bar' | 'Kitchen' | 'Pastry'
-
-interface Props {
-  activeRole?: string
-  initialTableId?: string
-  initialTableLabel?: string
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  activeRole: 'waiter',
-  initialTableId: '',
-  initialTableLabel: '',
-})
-
-const emit = defineEmits<{
-  (e: 'back-to-tables'): void
-  (e: 'order-submitted', payload: { tableId: string; total: number; count: number }): void
-}>()
-
-interface CatalogItem {
-  id: string
-  sku: string
-  name: string
-  category: CatalogCategory
-  station: CatalogStation
-  price: number
-  available: boolean
-  preOrderEligible: boolean
-  noteId: string
-  noteEn: string
-}
-
-const { locale } = useI18n()
-const {
-  activeTable,
-  activeTableItems,
-  activeTableCount,
-  activeTableSubtotal,
-} = useWaiterTableSession()
-
-if (props.initialTableId && (!activeTable.value || activeTable.value.id !== props.initialTableId)) {
-  selectWaiterTable(
-    {
-      id: props.initialTableId,
-      label: props.initialTableLabel || props.initialTableId,
-    },
-    true
-  )
-}
-
-const OWNER_MENU_KEY = 'nadira_owner_menu_v1'
-const isWaiterRole = computed(() => (props.activeRole || '').toLowerCase() === 'waiter')
-const targetTableId = computed(() => activeTable.value?.id || 'WALK-IN')
-const targetTableLabel = computed(
-  () => activeTable.value?.label || (locale.value === 'en' ? 'Walk-In / Unassigned' : 'Tanpa Meja')
+const props = withDefaults(
+  defineProps<{
+    activeRole?: string
+  }>(),
+  {
+    activeRole: 'OWNER',
+  }
 )
 
-const BASE_CATALOG: CatalogItem[] = [
-  { id: 'MN-01', sku: 'COF-AREN', name: 'Kopi Susu Gula Aren', category: 'Coffee', station: 'Bar', price: 28000, available: true, preOrderEligible: true, noteId: 'Espresso house blend, susu segar, gula aren cair.', noteEn: 'House blend espresso, fresh milk, palm sugar syrup.' },
-  { id: 'MN-02', sku: 'COF-V60', name: 'V60 House Blend', category: 'Coffee', station: 'Bar', price: 32000, available: true, preOrderEligible: true, noteId: 'Manual brew clean notes, cocok panas atau es.', noteEn: 'Clean manual pour-over notes, served hot or iced.' },
-  { id: 'MN-03', sku: 'RST-KEC', name: 'Nasi Goreng Kecombrang', category: 'Resto', station: 'Kitchen', price: 48000, available: true, preOrderEligible: true, noteId: 'Wangi kecombrang segar dengan telur mata sapi & acar.', noteEn: 'Fragrant torch ginger fried rice with fried egg & pickles.' },
-  { id: 'MN-04', sku: 'RST-AGL', name: 'Pasta Aglio e Olio', category: 'Resto', station: 'Kitchen', price: 52000, available: true, preOrderEligible: false, noteId: 'Bawang putih tumis, cabai kering, minyak zaitun, parmesan.', noteEn: 'Sauteed garlic, chili flakes, olive oil, parmesan.' },
-  { id: 'MN-05', sku: 'PST-CRS', name: 'Butter Croissant', category: 'Pastry', station: 'Pastry', price: 26000, available: true, preOrderEligible: true, noteId: 'Lapisan renyah beraroma mentega, panggang pagi hari.', noteEn: 'Flaky butter layers, baked fresh every morning.' },
-  { id: 'MN-06', sku: 'PST-BSQ', name: 'Basque Burnt Cheesecake', category: 'Pastry', station: 'Pastry', price: 38000, available: false, preOrderEligible: true, noteId: 'Tekstur lembut berkaramel, stok terbatas.', noteEn: 'Creamy caramelized center, limited batch.' },
-]
+const emit = defineEmits<{
+  'back-to-tables': []
+  'order-submitted': [payload: { tableId: string; total: number; count: number }]
+}>()
 
-function loadCatalog(): CatalogItem[] {
-  try {
-    const raw = localStorage.getItem(OWNER_MENU_KEY)
-    if (!raw) return [...BASE_CATALOG]
-    const parsed = JSON.parse(raw) as Array<Partial<CatalogItem>>
-    if (!Array.isArray(parsed) || parsed.length === 0) return [...BASE_CATALOG]
-    const metaBySku = new Map(BASE_CATALOG.map((item) => [item.sku, item]))
-    return parsed.map((entry, idx) => {
-      const sku = String(entry.sku ?? `MN-${idx + 1}`).toUpperCase()
-      const fallback = metaBySku.get(sku)
-      const category: CatalogCategory =
-        entry.category === 'Coffee' || entry.category === 'Resto' || entry.category === 'Pastry' || entry.category === 'Beverage'
-          ? entry.category
-          : (fallback?.category ?? 'Coffee')
-      const station: CatalogStation =
-        entry.station === 'Bar' || entry.station === 'Kitchen' || entry.station === 'Pastry'
-          ? entry.station
-          : (fallback?.station ?? 'Bar')
-      return {
-        id: String(entry.id ?? fallback?.id ?? `MN-${idx + 1}`),
-        sku,
-        name: String(entry.name ?? fallback?.name ?? sku),
-        category,
-        station,
-        price: Math.max(0, Number(entry.price ?? fallback?.price ?? 0) || 0),
-        available: entry.available ?? fallback?.available ?? true,
-        preOrderEligible: entry.preOrderEligible ?? fallback?.preOrderEligible ?? false,
-        noteId: fallback?.noteId ?? 'Menu siap saji Nadira Cafe.',
-        noteEn: fallback?.noteEn ?? 'Freshly prepared at Nadira Cafe.',
-      }
-    })
-  } catch {
-    return [...BASE_CATALOG]
-  }
-}
+const { locale } = useI18n()
 
-const catalog = ref<CatalogItem[]>(loadCatalog())
+const normalizedRole = computed(() => String(props.activeRole ?? 'OWNER').toUpperCase())
+const isOwner = computed(() => normalizedRole.value === 'OWNER')
+
 const searchQuery = ref('')
-const activeCategory = ref<'ALL' | CatalogCategory>('ALL')
+const selectedCategory = ref<'ALL' | MenuCategory>('ALL')
 const onlyAvailable = ref(false)
-const submittedNotice = ref('')
-const categories: Array<'ALL' | CatalogCategory> = ['ALL', 'Coffee', 'Resto', 'Pastry', 'Beverage']
+const feedbackMessage = ref('')
 
-function formatPrice(amount: number): string {
-  const tag = locale.value === 'en' ? 'en-ID' : 'id-ID'
-  return `Rp ${new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(amount)}`
+// State pilihan add-on per item untuk WAITER
+const selectedAddonsByItem = ref<Record<string, string[]>>({})
+
+// State form CRUD untuk OWNER
+const editingId = ref<string | null>(null)
+const formName = ref('')
+const formSku = ref('')
+const formCategory = ref<MenuCategory>('Coffee')
+const formStation = ref<MenuStation>('Bar')
+const formPrice = ref<number>(25000)
+const formAvailable = ref(true)
+const formPreOrder = ref(true)
+const formNoteId = ref('')
+const formNoteEn = ref('')
+const formAddons = ref<MenuAddon[]>([])
+const newAddonName = ref('')
+const newAddonPrice = ref<number>(5000)
+
+const categories: Array<'ALL' | MenuCategory> = ['ALL', 'Coffee', 'Resto', 'Pastry', 'Beverage']
+const editableCategories: MenuCategory[] = ['Coffee', 'Resto', 'Pastry', 'Beverage']
+const stations: MenuStation[] = ['Bar', 'Kitchen', 'Pastry']
+
+function formatAddonNames(addons?: Array<{ name: string }>): string { return (addons ?? []).map((a) => a.name).join(', ') }
+
+function formatRp(value: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(Math.max(0, Number(value) || 0))
 }
 
-const filteredCatalog = computed<CatalogItem[]>(() => {
+const filteredItems = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  return catalog.value.filter((item) => {
-    if (activeCategory.value !== 'ALL' && item.category !== activeCategory.value) return false
-    if (onlyAvailable.value && !item.available) return false
+  return ownerMenuItems.value.filter((item) => {
+    if (selectedCategory.value !== 'ALL' && item.category !== selectedCategory.value) return false
+    if (!isOwner.value && onlyAvailable.value && !item.available) return false
     if (!q) return true
-    const note = locale.value === 'en' ? item.noteEn : item.noteId
     return (
       item.name.toLowerCase().includes(q) ||
       item.sku.toLowerCase().includes(q) ||
-      item.station.toLowerCase().includes(q) ||
-      note.toLowerCase().includes(q)
+      item.category.toLowerCase().includes(q) ||
+      item.station.toLowerCase().includes(q)
     )
   })
 })
 
-function handleAddItem(item: CatalogItem): void {
-  if (!item.available) return
-  submittedNotice.value = ''
-  addItemToTable(targetTableId.value, {
-    sku: item.sku,
-    name: item.name,
-    station: item.station,
-    price: item.price,
-  })
+function toggleWaiterAddon(itemId: string, addonId: string): void {
+  const current = selectedAddonsByItem.value[itemId] ?? []
+  const exists = current.includes(addonId)
+  selectedAddonsByItem.value = {
+    ...selectedAddonsByItem.value,
+    [itemId]: exists ? current.filter((id) => id !== addonId) : [...current, addonId],
+  }
 }
 
-function handleSendOrder(): void {
-  if (activeTableItems.value.length === 0) return
-  const payload = {
-    tableId: targetTableId.value,
-    total: activeTableSubtotal.value,
-    count: activeTableCount.value,
-  }
-  emit('order-submitted', payload)
-  clearTableOrder(targetTableId.value)
-  submittedNotice.value =
+function addCatalogItemToTable(item: MenuCatalogItem): void {
+  if (!item.available) return
+  const chosenIds = selectedAddonsByItem.value[item.id] ?? []
+  const chosenAddons = item.addons.filter((ad) => chosenIds.includes(ad.id))
+  const addonTotal = chosenAddons.reduce((sum, ad) => sum + ad.price, 0)
+  addItemToActiveTable(activeTableId.value, {
+    sku: item.sku,
+    name: item.name,
+    price: item.price + addonTotal,
+    station: item.station,
+    selectedAddons: chosenAddons,
+  })
+  feedbackMessage.value =
     locale.value === 'en'
-      ? `Order sent for ${targetTableLabel.value}`
-      : `Pesanan dikirim untuk ${targetTableLabel.value}`
+      ? `Added ${item.name} to ${activeTableLabel.value}.`
+      : `${item.name} ditambahkan ke ${activeTableLabel.value}.`
+}
+
+function submitTableOrder(): void {
+  const items = activeTableItems.value
+  if (items.length === 0) return
+  const count = items.reduce((sum: number, row: { qty?: number }) => sum + (row.qty ?? 0), 0)
+  const total = activeTableSubtotal.value
+  emit('order-submitted', { tableId: activeTableId.value, total, count })
+  clearActiveTableOrder(activeTableId.value)
+  feedbackMessage.value =
+    locale.value === 'en'
+      ? `Order sent for ${activeTableLabel.value} (${formatRp(total)}).`
+      : `Pesanan ${activeTableLabel.value} terkirim (${formatRp(total)}).`
+}
+
+function startCreateMenu(): void {
+  editingId.value = null
+  formName.value = ''
+  formSku.value = `MN-${String(ownerMenuItems.value.length + 1).padStart(2, '0')}`
+  formCategory.value = 'Coffee'
+  formStation.value = 'Bar'
+  formPrice.value = 25000
+  formAvailable.value = true
+  formPreOrder.value = true
+  formNoteId.value = ''
+  formNoteEn.value = ''
+  formAddons.value = []
+  newAddonName.value = ''
+  newAddonPrice.value = 5000
+}
+
+function startEditMenu(item: MenuCatalogItem): void {
+  editingId.value = item.id
+  formName.value = item.name
+  formSku.value = item.sku
+  formCategory.value = item.category
+  formStation.value = item.station
+  formPrice.value = item.price
+  formAvailable.value = item.available
+  formPreOrder.value = item.preOrderEligible
+  formNoteId.value = item.noteId
+  formNoteEn.value = item.noteEn
+  formAddons.value = item.addons.map((a) => ({ ...a }))
+}
+
+function addFormAddon(): void {
+  const name = newAddonName.value.trim()
+  if (!name) return
+  formAddons.value.push({
+    id: `AD-${Date.now()}-${formAddons.value.length + 1}`,
+    name,
+    price: Math.max(0, Number(newAddonPrice.value) || 0),
+  })
+  newAddonName.value = ''
+  newAddonPrice.value = 5000
+}
+
+function removeFormAddon(addonId: string): void {
+  formAddons.value = formAddons.value.filter((a) => a.id !== addonId)
+}
+
+function saveMenuForm(): void {
+  const trimmedName = formName.value.trim()
+  if (!trimmedName) return
+  const sku = (formSku.value.trim() || `MN-${Date.now()}`).toUpperCase()
+  const record: MenuCatalogItem = {
+    id: editingId.value ?? `MN-${Date.now()}`,
+    sku,
+    name: trimmedName,
+    category: formCategory.value,
+    station: formStation.value,
+    price: Math.max(0, Number(formPrice.value) || 0),
+    available: formAvailable.value,
+    preOrderEligible: formPreOrder.value,
+    noteId: formNoteId.value.trim() || 'Menu siap saji Nadira Cafe.',
+    noteEn: formNoteEn.value.trim() || 'Freshly prepared at Nadira Cafe.',
+    addons: formAddons.value.map((a) => ({ ...a })),
+  }
+
+  const next = editingId.value
+    ? ownerMenuItems.value.map((item) => (item.id === editingId.value ? record : item))
+    : [record, ...ownerMenuItems.value]
+
+  saveOwnerMenu(next)
+  feedbackMessage.value =
+    locale.value === 'en'
+      ? `Saved "${record.name}" to catalog.`
+      : `Menu "${record.name}" tersimpan ke katalog.`
+  startCreateMenu()
+}
+
+function toggleItemAvailability(item: MenuCatalogItem): void {
+  const next = ownerMenuItems.value.map((row) =>
+    row.id === item.id ? { ...row, available: !row.available } : row
+  )
+  saveOwnerMenu(next)
+}
+
+function deleteMenuItem(item: MenuCatalogItem): void {
+  const next = ownerMenuItems.value.filter((row) => row.id !== item.id)
+  saveOwnerMenu(next)
+  if (editingId.value === item.id) {
+    startCreateMenu()
+  }
+  feedbackMessage.value =
+    locale.value === 'en' ? `Deleted "${item.name}".` : `Menu "${item.name}" dihapus.`
+}
+
+function handleResetSeed(): void {
+  resetOwnerMenuSeed()
+  startCreateMenu()
+  feedbackMessage.value =
+    locale.value === 'en' ? 'Catalog restored to default seed.' : 'Katalog dikembalikan ke data awal.'
 }
 </script>
 
 <template>
-  <section class="space-y-5">
-    <header class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4">
-      <div class="space-y-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="rounded-md bg-stone-900 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
-            {{ isWaiterRole ? (locale === 'en' ? 'Waiter Desk' : 'Meja Waiter') : activeRole }}
-          </span>
-          <span class="rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-            {{ locale === 'en' ? 'Active Table' : 'Meja Aktif' }}: {{ targetTableLabel }}
-          </span>
-        </div>
-        <h1 class="text-xl font-bold text-stone-900">
-          {{ locale === 'en' ? 'Menu Catalog' : 'Katalog Menu' }}
-        </h1>
+  <section class="space-y-4">
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">
+          {{
+            isOwner
+              ? (locale === 'en' ? 'Owner Menu & Add-On Catalog' : 'Katalog & Manajemen Menu Owner')
+              : (locale === 'en' ? 'Table Order Catalog' : 'Katalog Pesanan Meja')
+          }}
+        </h2>
+        <p class="text-sm text-slate-600">
+          {{
+            isOwner
+              ? (locale === 'en'
+                  ? 'Manage items, prices, stock, and add-ons synced directly with Waiter.'
+                  : 'Kelola menu, harga, stok, dan add-on yang langsung tersinkron ke akun Waiter.')
+              : `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}`
+          }}
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button
-          v-if="isWaiterRole"
+          v-if="!isOwner"
           type="button"
-          class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="emit('back-to-tables')"
         >
-          {{ locale === 'en' ? 'Change Table' : 'Ganti Meja' }}
+          {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
         </button>
         <button
-          v-if="activeTable"
+          v-if="isOwner"
           type="button"
-          class="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
-          @click="clearActiveWaiterTable()"
+          class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+          @click="startCreateMenu"
         >
-          {{ locale === 'en' ? 'Release Table' : 'Lepas Meja' }}
+          {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
         </button>
-        <span class="rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold tabular-nums text-white">
-          {{ activeTableCount }} · {{ formatPrice(activeTableSubtotal) }}
-        </span>
+        <button
+          v-if="isOwner"
+          type="button"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          @click="handleResetSeed"
+        >
+          {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
+        </button>
       </div>
     </header>
 
-    <div
-      v-if="submittedNotice"
-      class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800"
+    <p
+      v-if="feedbackMessage"
+      class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
     >
-      {{ submittedNotice }}
-    </div>
+      {{ feedbackMessage }}
+    </p>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <!-- Panel CRUD Owner -->
+    <form
+      v-if="isOwner"
+      class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-3"
+      @submit.prevent="saveMenuForm"
+    >
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ locale === 'en' ? 'Menu Name' : 'Nama Menu' }}
+        </label>
+        <input
+          v-model="formName"
+          type="text"
+          required
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          placeholder="Matcha Latte"
+        />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">SKU</label>
+        <input
+          v-model="formSku"
+          type="text"
+          required
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
+          placeholder="COF-MTC"
+        />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ locale === 'en' ? 'Price (IDR)' : 'Harga (IDR)' }}
+        </label>
+        <input
+          v-model.number="formPrice"
+          type="number"
+          min="0"
+          step="500"
+          required
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+        />
+      </div>
+
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ locale === 'en' ? 'Category' : 'Kategori' }}
+        </label>
+        <select v-model="formCategory" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <option v-for="cat in editableCategories" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">Station</label>
+        <select v-model="formStation" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <option v-for="st in stations" :key="st" :value="st">{{ st }}</option>
+        </select>
+      </div>
+      <div class="flex items-end gap-4 pb-2">
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+          <input v-model="formAvailable" type="checkbox" />
+          {{ locale === 'en' ? 'Available' : 'Tersedia' }}
+        </label>
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+          <input v-model="formPreOrder" type="checkbox" />
+          Pre-Order
+        </label>
+      </div>
+
+      <!-- Kelola Add-On Menu -->
+      <div class="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 md:col-span-3">
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex-1 min-w-[180px]">
+            <label class="mb-1 block text-xs font-medium text-slate-600">
+              {{ locale === 'en' ? 'Add-On Name' : 'Nama Add-On' }}
+            </label>
+            <input
+              v-model="newAddonName"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+              placeholder="Oat Milk / Extra Shot"
+            />
+          </div>
+          <div class="w-40">
+            <label class="mb-1 block text-xs font-medium text-slate-600">
+              {{ locale === 'en' ? 'Add-On Price' : 'Harga Add-On' }}
+            </label>
+            <input
+              v-model.number="newAddonPrice"
+              type="number"
+              min="0"
+              step="500"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm tabular-nums"
+            />
+          </div>
+          <button
+            type="button"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+            @click="addFormAddon"
+          >
+            {{ locale === 'en' ? '+ Add-On' : '+ Add-On' }}
+          </button>
+        </div>
+
+        <div v-if="formAddons.length" class="flex flex-wrap gap-2">
+          <span
+            v-for="ad in formAddons"
+            :key="ad.id"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs text-slate-700"
+          >
+            {{ ad.name }} (+{{ formatRp(ad.price) }})
+            <button
+              type="button"
+              class="font-semibold text-rose-600 hover:text-rose-800"
+              @click="removeFormAddon(ad.id)"
+            >
+              x
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 md:col-span-3">
+        <button
+          type="submit"
+          class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+        >
+          {{
+            editingId
+              ? (locale === 'en' ? 'Update Menu' : 'Simpan Perubahan')
+              : (locale === 'en' ? 'Create Menu' : 'Simpan Menu Baru')
+          }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Filter & Pencarian -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-1.5">
         <button
           v-for="cat in categories"
           :key="cat"
           type="button"
-          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-          :class="activeCategory === cat ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'"
-          @click="activeCategory = cat"
+          class="rounded-full px-3 py-1 text-xs font-medium"
+          :class="
+            selectedCategory === cat
+              ? 'bg-slate-900 text-white'
+              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+          "
+          @click="selectedCategory = cat"
         >
           {{ cat === 'ALL' ? (locale === 'en' ? 'All' : 'Semua') : cat }}
         </button>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700">
+
+      <div class="flex items-center gap-3">
+        <label v-if="!isOwner" class="flex items-center gap-1.5 text-xs text-slate-700">
           <input v-model="onlyAvailable" type="checkbox" />
-          <span>{{ locale === 'en' ? 'Available only' : 'Hanya tersedia' }}</span>
+          {{ locale === 'en' ? 'Available only' : 'Hanya tersedia' }}
         </label>
         <input
           v-model="searchQuery"
-          type="text"
-          :placeholder="locale === 'en' ? 'Search menu, SKU, notes...' : 'Cari menu, SKU, catatan...'"
-          class="w-64 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+          type="search"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          :placeholder="locale === 'en' ? 'Search menu or SKU...' : 'Cari menu atau SKU...'"
         />
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-2">
+    <div class="grid gap-4 lg:grid-cols-3">
+      <!-- Daftar Katalog -->
+      <div class="grid gap-3 sm:grid-cols-2" :class="isOwner ? 'lg:col-span-3' : 'lg:col-span-2'">
         <article
-          v-for="item in filteredCatalog"
+          v-for="item in filteredItems"
           :key="item.id"
-          class="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4"
+          class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"
         >
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] text-stone-500">{{ item.sku }} · {{ item.station }}</span>
-              <span
-                class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                :class="item.available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-              >
-                {{ item.available ? (locale === 'en' ? 'Available' : 'Tersedia') : (locale === 'en' ? 'Out of Stock' : 'Habis') }}
-              </span>
-            </div>
             <div class="flex items-start justify-between gap-2">
-              <h2 class="text-base font-bold text-stone-900">{{ item.name }}</h2>
-              <span v-if="item.preOrderEligible" class="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-600">
-                PO
+              <div>
+                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {{ item.sku }} · {{ item.category }} · {{ item.station }}
+                </span>
+                <h3 class="text-base font-semibold text-slate-900">{{ item.name }}</h3>
+              </div>
+              <span class="text-sm font-semibold text-slate-900 tabular-nums">
+                {{ formatRp(item.price) }}
               </span>
             </div>
-            <p class="text-xs leading-relaxed text-stone-600">
+
+            <p class="text-xs text-slate-600">
               {{ locale === 'en' ? item.noteEn : item.noteId }}
             </p>
+
+            <!-- Add-On per Item -->
+            <div v-if="item.addons.length" class="space-y-1 pt-1">
+              <p class="text-[11px] font-medium text-slate-500">Add-On</p>
+              <div class="flex flex-wrap gap-1.5">
+                <template v-if="isOwner">
+                  <span
+                    v-for="ad in item.addons"
+                    :key="ad.id"
+                    class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 tabular-nums"
+                  >
+                    {{ ad.name }} +{{ formatRp(ad.price) }}
+                  </span>
+                </template>
+                <template v-else>
+                  <button
+                    v-for="ad in item.addons"
+                    :key="ad.id"
+                    type="button"
+                    class="rounded-md border px-2 py-0.5 text-[11px] tabular-nums"
+                    :class="
+                      (selectedAddonsByItem[item.id] ?? []).includes(ad.id)
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    "
+                    @click="toggleWaiterAddon(item.id, ad.id)"
+                  >
+                    {{ ad.name }} +{{ formatRp(ad.price) }}
+                  </button>
+                </template>
+              </div>
+            </div>
           </div>
 
-          <div class="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
-            <span class="text-sm font-bold tabular-nums text-stone-900">{{ formatPrice(item.price) }}</span>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <span
+              class="text-xs font-medium"
+              :class="item.available ? 'text-emerald-700' : 'text-rose-600'"
+            >
+              {{
+                item.available
+                  ? (locale === 'en' ? 'Available' : 'Tersedia')
+                  : (locale === 'en' ? 'Sold Out' : 'Habis')
+              }}
+            </span>
+
+            <div v-if="isOwner" class="flex items-center gap-1.5">
+              <button
+                type="button"
+                class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                @click="toggleItemAvailability(item)"
+              >
+                {{ locale === 'en' ? 'Toggle Stock' : 'Ubah Stok' }}
+              </button>
+              <button
+                type="button"
+                class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                @click="startEditMenu(item)"
+              >
+                {{ locale === 'en' ? 'Edit' : 'Edit' }}
+              </button>
+              <button
+                type="button"
+                class="rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                @click="deleteMenuItem(item)"
+              >
+                {{ locale === 'en' ? 'Delete' : 'Hapus' }}
+              </button>
+            </div>
+
             <button
+              v-else
               type="button"
               :disabled="!item.available"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-              :class="item.available ? 'bg-stone-900 text-white hover:bg-stone-800' : 'cursor-not-allowed bg-stone-100 text-stone-400'"
-              @click="handleAddItem(item)"
+              class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              @click="addCatalogItemToTable(item)"
             >
-              {{ locale === 'en' ? 'Add to Table' : 'Tambah ke Meja' }}
+              {{ locale === 'en' ? '+ Add to Table' : '+ Tambah ke Meja' }}
             </button>
           </div>
         </article>
       </div>
 
-      <aside class="h-fit rounded-xl border border-stone-200 bg-white p-4">
-        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-          <div>
-            <h2 class="text-sm font-bold text-stone-900">
-              {{ locale === 'en' ? 'Table Order Draft' : 'Draft Pesanan Meja' }}
-            </h2>
-            <p class="text-xs text-stone-500">{{ targetTableLabel }}</p>
-          </div>
+      <!-- Panel Draft Pesanan Meja (WAITER) -->
+      <aside
+        v-if="!isOwner"
+        class="h-fit space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-900">
+            {{ activeTableLabel }}
+          </h3>
           <button
-            v-if="activeTableItems.length > 0"
+            v-if="activeTableItems.length"
             type="button"
-            class="text-xs font-semibold text-rose-600 hover:underline"
-            @click="clearTableOrder(targetTableId)"
+            class="text-xs text-rose-600 hover:underline"
+            @click="clearActiveTableOrder(activeTableId)"
           >
             {{ locale === 'en' ? 'Clear' : 'Kosongkan' }}
           </button>
         </div>
 
-        <ul v-if="activeTableItems.length > 0" class="divide-y divide-stone-100 py-2">
-          <li v-for="entry in activeTableItems" :key="entry.sku" class="flex items-center justify-between gap-2 py-2.5 text-sm">
-            <div>
-              <p class="font-medium text-stone-900">{{ entry.name }}</p>
-              <p class="text-xs tabular-nums text-stone-500">{{ formatPrice(entry.price) }}</p>
+        <p v-if="!activeTableItems.length" class="text-xs text-slate-500">
+          {{ locale === 'en' ? 'No items in table draft yet.' : 'Belum ada item di draft meja.' }}
+        </p>
+
+        <ul v-else class="divide-y divide-slate-100">
+          <li v-for="row in activeTableItems" :key="row.sku + JSON.stringify(row.selectedAddons ?? [])" class="py-2">
+            <div class="flex items-center justify-between gap-2 text-xs font-medium text-slate-900">
+              <span>{{ row.name }}</span>
+              <span class="tabular-nums">{{ formatRp(row.price * row.qty) }}</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <p v-if="row.selectedAddons?.length" class="text-[11px] text-slate-500">
+              + {{ row.selectedAddons.map((a: { name: string }) => a.name).join(', ') }}
+            </p>
+            <div class="mt-1.5 flex items-center gap-2">
               <button
                 type="button"
-                class="h-6 w-6 rounded border border-stone-300 text-xs font-bold text-stone-700"
-                @click="updateTableItemQty(targetTableId, entry.sku, -1)"
+                class="h-6 w-6 rounded border border-slate-300 text-xs"
+                @click="updateActiveTableItemQty(activeTableId, row.sku, row.qty - 1)"
               >
                 -
               </button>
-              <span class="w-5 text-center text-xs font-semibold tabular-nums">{{ entry.qty }}</span>
+              <span class="text-xs tabular-nums">{{ row.qty }}</span>
               <button
                 type="button"
-                class="h-6 w-6 rounded border border-stone-300 text-xs font-bold text-stone-700"
-                @click="updateTableItemQty(targetTableId, entry.sku, 1)"
+                class="h-6 w-6 rounded border border-slate-300 text-xs"
+                @click="updateActiveTableItemQty(activeTableId, row.sku, row.qty + 1)"
               >
                 +
               </button>
             </div>
           </li>
         </ul>
-        <p v-else class="py-6 text-center text-xs text-stone-500">
-          {{ locale === 'en' ? 'No items selected for this table yet.' : 'Belum ada item dipilih untuk meja ini.' }}
-        </p>
 
-        <div class="space-y-3 border-t border-stone-200 pt-3">
-          <div class="flex items-center justify-between text-sm font-bold text-stone-900">
-            <span>{{ locale === 'en' ? 'Subtotal' : 'Subtotal' }}</span>
-            <span class="tabular-nums">{{ formatPrice(activeTableSubtotal) }}</span>
-          </div>
-          <button
-            type="button"
-            :disabled="activeTableItems.length === 0"
-            class="w-full rounded-lg px-4 py-2 text-xs font-semibold transition"
-            :class="activeTableItems.length > 0 ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'cursor-not-allowed bg-stone-100 text-stone-400'"
-            @click="handleSendOrder"
-          >
-            {{ locale === 'en' ? 'Submit Order to Station' : 'Kirim Pesanan ke Station' }}
-          </button>
+        <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-semibold">
+          <span>Total</span>
+          <span class="tabular-nums">{{ formatRp(activeTableSubtotal) }}</span>
         </div>
+
+        <button
+          type="button"
+          :disabled="!activeTableItems.length"
+          class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+          @click="submitTableOrder"
+        >
+          {{ locale === 'en' ? 'Send Order to Station' : 'Kirim Pesanan ke Station' }}
+        </button>
       </aside>
     </div>
   </section>
