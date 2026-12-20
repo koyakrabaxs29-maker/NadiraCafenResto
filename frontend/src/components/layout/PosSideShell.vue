@@ -268,7 +268,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
           <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
             <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
-            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole.value) }}</p>
+            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole) }}</p>
           </div>
         </aside>
       </div>
