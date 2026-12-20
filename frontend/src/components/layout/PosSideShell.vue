@@ -72,7 +72,6 @@ const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: str
   { id: 'bar-queue' as const, label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BARISTA' },
 ])
 
-
 // [Oultra29] 4 tab utama workspace Owner
 const ownerNavItems: Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }> = [
   { id: 'owner-overview', label: 'Home' },
@@ -127,11 +126,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
         </button>
 
         <span class="truncate text-sm font-bold tracking-tight text-[#F6E7D7]">Nadira Cafe</span>
-        <span class="hidden rounded bg-[#36251D] px-1.5 py-0.5 font-mono text-[10px] text-[#D8B89A] sm:inline">
-          SHIFT SORE · :3000
-        </span>
 
-        <nav class="ml-1 hidden items-center gap-1 xl:flex">
+<nav class="ml-1 hidden items-center gap-1 xl:flex">
           <button
             v-for="item in visibleNavItems"
             :key="item.id"
@@ -160,20 +156,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           <option value="BARISTA">Akun: BARISTA</option>
         </select>
 
-        <span class="hidden rounded-full bg-emerald-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-700/60 sm:inline">
-          {{ apiHealthy ? 'API OK' : 'DOWN' }}
-        </span>
-        <span class="hidden rounded bg-[#33231B] px-2 py-0.5 font-mono text-[11px] text-[#D8B89A] md:inline">
+<span class="hidden rounded bg-[#33231B] px-2 py-0.5 font-mono text-[11px] text-[#D8B89A] md:inline">
           {{ backupAgeLabel }}
         </span>
-        <button
-          v-if="activeRole === 'OWNER' || activeRole === 'CASHIER'"
-          type="button"
-          class="rounded-md bg-[#9A6B43] px-2.5 py-1 text-xs font-semibold text-[#FFF9F3] hover:bg-[#825835]"
-          @click="emit('open-quick-refund')"
-        >
-          Refund
-        </button>
+        
       </div>
     </header>
 
@@ -187,7 +173,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           <div class="flex items-center justify-between border-b border-[#3D2A20] px-4 py-3.5">
             <div>
               <p class="text-sm font-bold text-[#F6E7D7]">Nadira Cafe &amp; Resto</p>
-              <p class="font-mono text-[11px] text-[#B89F88]">Akun: {{ roleMeta[activeRole].label }} · :3000</p>
+              
             </div>
             <button
               type="button"
