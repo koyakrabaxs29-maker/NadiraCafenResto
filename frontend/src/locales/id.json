@@ -1,4 +1,8 @@
 {
+  "app": {
+    "posCatalog": "Katalog Menu POS",
+    "queueAndOrder": "Antrean & Rincian Order"
+  },
   "brand": {
     "eyebrowRole": "Nadira Cafe & Resto · {role}",
     "waitressDesk": "Nadira Cafe & Resto · Waitress Desk"
@@ -13,12 +17,14 @@
     "cashInHint": "Akumulasi POS & kas masuk",
     "cashOut": "Uang Keluar",
     "cashOutHint": "Bahan, operasional & refund",
+    "cashierShiftBadge": "Bima · KASIR (POS & Refund)",
     "categoryPlaceholder": "Kategori (mis. Belanja Bahan)",
     "channelPlaceholder": "Kanal (QRIS / Tunai / Transfer)",
     "colActor": "Petugas",
     "colAmount": "Nominal",
     "colChannel": "Kanal",
     "colDescription": "Keterangan",
+    "colNotes": "Catatan",
     "csvHeader": "ID,Tanggal,Jam,Jenis,Kategori,Kanal,Keterangan,Nominal,Petugas",
     "csvIn": "MASUK",
     "csvOut": "KELUAR",
@@ -46,6 +52,7 @@
   "nav": {
     "barQueue": "Antrean Barista",
     "brandSubtitle": "Workspace Operasional",
+    "closeMenu": "Tutup menu navigasi",
     "devDiagnostics": "Diagnostik & RBAC",
     "home": "Home",
     "kitchenQueue": "Antrean Chef",
@@ -53,6 +60,7 @@
     "ledgerHint": "Pembukuan, filter periode & audit refund",
     "ledgerShift": "Ledger Shift",
     "menu": "Katalog Menu",
+    "openMenu": "Buka menu navigasi",
     "opsThresholds": "Ambang Batas Ops",
     "opsThresholdsHint": "Batas operasional break-glass",
     "opsThresholdsLabel": "Ops Thresholds",
@@ -65,6 +73,7 @@
     "refundAuditHint": "Riwayat idempotency & RBAC",
     "refundAuditLabel": "Audit Refund",
     "reservations": "Reservasi",
+    "selectRoleAccount": "Pilih Akun Peran",
     "staff": "Manajemen Staf",
     "tablesFloor": "Denah Meja"
   },
@@ -86,6 +95,7 @@
     "filterOut": "Keluar",
     "menuCardDesc": "Kelola daftar menu Coffee, Resto, dan Pastry serta ketersediaan item.",
     "menuCardTitle": "Katalog Menu",
+    "menuCatalog": "Katalog Menu",
     "mutationHint": "Mutasi ringkas uang masuk, belanja operasional, dan refund.",
     "netCashBalance": "Saldo Bersih Kas",
     "outOfInRatio": "Keluar {out} / Masuk {in} ({pct}%)",
@@ -97,6 +107,12 @@
     "staffCardTitle": "Manajemen Staf & Shift",
     "subtitle": "Pantau performa penjualan, kas, dan operasional harian.",
     "title": "Ringkasan Owner"
+  },
+  "refunds": {
+    "auditTitle": "Audit Refund & Idempotency",
+    "reasonLabel": "Alasan Refund",
+    "reasonWrongMenu": "Salah input menu",
+    "titleIdempotency": "Refund & Idempotency"
   },
   "reservations": {
     "allStatuses": "Semua Status",
@@ -113,7 +129,8 @@
     "colGuests": "TAMU",
     "colGuestsShort": "Tamu",
     "colPreOrder": "PRE-ORDER",
-    "colTable": "MEJA",
+    "colStatus": "Status",
+    "colTable": "Meja",
     "colTime": "JAM",
     "confirmed": "Dikonfirmasi",
     "customerLabel": "Nama Pemesan",
@@ -157,5 +174,8 @@
   "staffView": {
     "subtitle": "Atur penugasan Waiter (blok meja), Barista, Chef, dan Cashier per shift (akun Developer tidak masuk daftar shift).",
     "title": "Manajemen Staf & Shift"
+  },
+  "tables": {
+    "floorPlanTitle": "Denah 30 Meja, Gabung Meja & Meja Extra"
   }
 }

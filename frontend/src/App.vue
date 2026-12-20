@@ -1,5 +1,7 @@
 <!-- [Oultra29] App.vue — Nadira Cafe Sore/Malam dengan akun Kitchen dan Bar terpisah -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, ref, watch } from 'vue'
 import PosSideShell from './components/layout/PosSideShell.vue'
 import { ROLE_NAV, normalizeRole } from './config/roleNav'
@@ -243,7 +245,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
           <div class="flex items-center justify-between border-b border-[#E7DDD2] bg-[#EFE7DE] px-3.5 py-2.5">
             <div>
               <p class="text-[11px] font-bold uppercase tracking-wider text-[#8A5D38]">Active Ticket</p>
-              <h2 class="text-sm font-bold text-[#241914]">Antrean &amp; Rincian Order</h2>
+              <h2 class="text-sm font-bold text-[#241914]">{{ t('app.queueAndOrder') }}</h2>
             </div>
             <span class="rounded bg-[#241914] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#F6E7D7]">
               {{ orders.length }} ORDERS
@@ -295,7 +297,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
         <div class="space-y-3 xl:col-span-7">
           <section class="rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] p-3 shadow-sm">
             <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-xs font-bold uppercase tracking-wider text-[#4A3528]">Katalog Menu POS</h2>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[#4A3528]">{{ t('app.posCatalog') }}</h2>
               <div class="flex gap-1">
                 <button
                   v-for="cat in (['All', 'Coffee', 'Resto', 'Pastry'] as const)"

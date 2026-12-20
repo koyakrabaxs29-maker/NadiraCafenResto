@@ -1,5 +1,7 @@
 <!-- [Oultra29] RefundActionPanel.vue — Memicu konfirmasi modal sebelum submit refund -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, ref, watch } from 'vue'
 import type { RefundOrderSummary, RefundOutcomeResult, RefundOutcomeStatus, RefundSubmitPayload } from '../../types/nadira'
 
@@ -17,7 +19,7 @@ const emit = defineEmits<{
   (e: 'inspect-ledger', orderId: string): void
 }>()
 
-const reason = ref<string>('Salah input menu')
+const reason = ref<string>('{{ t('refunds.reasonWrongMenu') }}')
 const idempotencyKey = ref<string>('')
 
 function makeKey(orderId: string): string {
@@ -47,7 +49,7 @@ function handleSubmit(): void {
   <section class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
     <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Refund &amp; Idempotency</p>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">{{ t('refunds.titleIdempotency') }}</p>
         <h2 class="text-base font-semibold text-stone-900">
           {{ order ? `Order #${order.orderNumber}` : 'Pilih pesanan' }}
         </h2>
@@ -58,9 +60,9 @@ function handleSubmit(): void {
     </div>
     <form v-if="order" class="mt-4 space-y-3" @submit.prevent="handleSubmit">
       <div>
-        <label class="block text-xs font-medium text-stone-700">Alasan Refund</label>
+        <label class="block text-xs font-medium text-stone-700">{{ t('refunds.reasonLabel') }}</label>
         <select v-model="reason" :disabled="activeStatus === 'in-progress'" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-          <option value="Salah input menu">Salah input menu</option>
+          <option value="{{ t('refunds.reasonWrongMenu') }}">{{ t('refunds.reasonWrongMenu') }}</option>
           <option value="Pesanan dibatalkan pelanggan">Pesanan dibatalkan pelanggan</option>
           <option value="Kualitas produk tidak sesuai">Kualitas produk tidak sesuai</option>
         </select>

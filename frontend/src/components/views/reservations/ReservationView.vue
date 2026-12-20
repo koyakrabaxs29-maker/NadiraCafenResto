@@ -356,13 +356,13 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
         <table class="w-full text-left text-xs">
           <thead>
             <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
-              <th class="py-2.5 pr-3 font-semibold">Meja</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colTable') }}</th>
               <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colGuestShort') }}</th>
               <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colGuestsShort') }}</th>
               <th class="py-2.5 pr-3 font-semibold">Jam</th>
               <th class="py-2.5 pr-3 font-semibold">Waitress</th>
               <th class="py-2.5 pr-3 font-semibold">Pre-Order</th>
-              <th class="py-2.5 pr-3 font-semibold">Status</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colStatus') }}</th>
               <th class="py-2.5 text-right font-semibold">Aksi</th>
             </tr>
           </thead>

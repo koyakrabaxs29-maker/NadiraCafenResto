@@ -245,7 +245,7 @@ function formatNumber(value: number): string {
         @click="emit('navigate', 'owner-menu')"
       >
         <div class="flex items-center justify-between">
-          <span class="text-sm font-semibold text-stone-900">Katalog Menu</span>
+          <span class="text-sm font-semibold text-stone-900">{{ t('overview.menuCatalog') }}</span>
           <span class="text-xs text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-stone-700">→</span>
         </div>
         <p class="mt-1.5 text-xs text-stone-500">

@@ -1,4 +1,8 @@
 {
+  "app": {
+    "posCatalog": "Menu Catalog POS",
+    "queueAndOrder": "Queue & Order Details"
+  },
   "brand": {
     "eyebrowRole": "Nadira Cafe & Resto · {role}",
     "waitressDesk": "Nadira Cafe & Resto · Waitress Desk"
@@ -13,12 +17,14 @@
     "cashInHint": "POS & incoming cash total",
     "cashOut": "Cash Out",
     "cashOutHint": "Ingredients, operations & refunds",
+    "cashierShiftBadge": "Bima · CASHIER (POS & Refund)",
     "categoryPlaceholder": "Category (e.g. Ingredient Spend)",
     "channelPlaceholder": "Channel (QRIS / Cash / Transfer)",
     "colActor": "Staff",
     "colAmount": "Amount",
     "colChannel": "Channel",
     "colDescription": "Description",
+    "colNotes": "Notes",
     "csvHeader": "ID,Date,Time,Type,Category,Channel,Description,Amount,Staff",
     "csvIn": "IN",
     "csvOut": "OUT",
@@ -46,6 +52,7 @@
   "nav": {
     "barQueue": "Barista Queue",
     "brandSubtitle": "Operational Workspace",
+    "closeMenu": "Close the navigation menu",
     "devDiagnostics": "Diagnostics & RBAC",
     "home": "Home",
     "kitchenQueue": "Chef Queue",
@@ -53,6 +60,7 @@
     "ledgerHint": "Bookkeeping, period filters & refund audit",
     "ledgerShift": "Shift Ledger",
     "menu": "Menu Catalog",
+    "openMenu": "Open the navigation menu",
     "opsThresholds": "Ops Thresholds",
     "opsThresholdsHint": "Break-glass operational limits",
     "opsThresholdsLabel": "Ops Thresholds",
@@ -65,6 +73,7 @@
     "refundAuditHint": "Idempotency & RBAC history",
     "refundAuditLabel": "Refund Audit",
     "reservations": "Reservations",
+    "selectRoleAccount": "Select Role Account",
     "staff": "Staff Management",
     "tablesFloor": "Floor Plan"
   },
@@ -86,6 +95,7 @@
     "filterOut": "Out",
     "menuCardDesc": "Manage Coffee, Resto, and Pastry menu items and stock availability.",
     "menuCardTitle": "Menu Catalog",
+    "menuCatalog": "Menu Catalog",
     "mutationHint": "Compact summary of cash in, operational spend, and refunds.",
     "netCashBalance": "Net Cash Balance",
     "outOfInRatio": "Out {out} / In {in} ({pct}%)",
@@ -97,6 +107,12 @@
     "staffCardTitle": "Staff & Shift Management",
     "subtitle": "Monitor sales performance, cash flow, and daily operations.",
     "title": "Owner Overview"
+  },
+  "refunds": {
+    "auditTitle": "Refund & Idempotency Audit",
+    "reasonLabel": "Reason for Refund",
+    "reasonWrongMenu": "Wrong menu input",
+    "titleIdempotency": "Refund & Idempotency"
   },
   "reservations": {
     "allStatuses": "All Statuses",
@@ -113,6 +129,7 @@
     "colGuests": "PARTY",
     "colGuestsShort": "Party",
     "colPreOrder": "PRE-ORDER",
+    "colStatus": "Status",
     "colTable": "TABLE",
     "colTime": "TIME",
     "confirmed": "Confirmed",
@@ -157,5 +174,8 @@
   "staffView": {
     "subtitle": "Assign Waiter (table blocks), Barista, Chef, and Cashier per shift (Developer account excluded from shift roster).",
     "title": "Staff & Shift Management"
+  },
+  "tables": {
+    "floorPlanTitle": "30 Table Plan, Combine Table & Extra Table"
   }
 }

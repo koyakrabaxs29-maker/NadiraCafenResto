@@ -1,5 +1,7 @@
 <!-- [Oultra29] RefundConfirmModal.vue — Modal Konfirmasi Sebelum POST /api/pos/orders/:orderId/refund -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { RefundOrderSummary, RefundSubmitPayload } from '../../types/nadira'
 
@@ -117,7 +119,7 @@ onBeforeUnmount(() => {
 
           <dl class="space-y-2 text-xs">
             <div class="flex items-center justify-between gap-3 border-b border-stone-100 pb-2">
-              <dt class="text-stone-500">Alasan Refund</dt>
+              <dt class="text-stone-500">{{ t('refunds.reasonLabel') }}</dt>
               <dd class="font-medium text-stone-900">{{ reason }}</dd>
             </div>
             <div class="space-y-1 pt-0.5">

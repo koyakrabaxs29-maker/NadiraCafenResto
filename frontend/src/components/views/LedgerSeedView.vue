@@ -1,5 +1,7 @@
 <!-- [Oultra29] LedgerSeedView.vue — Proteksi 6 baris seed order_id = null -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 interface LedgerRow {
   id: string
   category: string
@@ -41,8 +43,8 @@ const rows: LedgerRow[] = [
             <th class="py-2 pr-3">ID</th>
             <th class="py-2 pr-3">Kategori</th>
             <th class="py-2 pr-3">order_id</th>
-            <th class="py-2 pr-3">Catatan</th>
-            <th class="py-2 text-right">Nominal</th>
+            <th class="py-2 pr-3">{{ t('ledger.colNotes') }}</th>
+            <th class="py-2 text-right">{{ t('ledger.colAmount') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-stone-100">

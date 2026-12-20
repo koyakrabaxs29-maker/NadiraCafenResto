@@ -195,7 +195,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
       <div class="flex min-w-0 items-center gap-4">
         <button
           type="button"
-          aria-label="Buka menu navigasi"
+          aria-label="{{ t('nav.openMenu') }}"
           class="inline-flex h-10 w-10 shrink-0 items-center justify-center bg-transparent text-white transition hover:text-[#E5C9A8] focus:outline-none"
           @click="drawerOpen = true"
         >
@@ -231,7 +231,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
       </div>
 
       <div class="hidden shrink-0 items-center gap-3 sm:flex">
-        <label class="sr-only" for="role-switcher">Pilih Akun Peran</label>
+        <label class="sr-only" for="role-switcher">{{ t('nav.selectRoleAccount') }}</label>
         <div class="flex shrink-0 items-center gap-1.5">
   <select id="locale-switcher" :value="locale" :aria-label="t('shell.languageAria')" class="h-9 shrink-0 cursor-pointer rounded-lg border border-[#3B2E25] bg-[#1A1410] px-2.5 text-xs font-semibold text-[#F4E3CE] outline-none transition hover:border-[#C99A6B] focus:border-[#C99A6B]" @change="onLocaleChange">
     <option value="id">ID</option>
@@ -269,7 +269,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
             </div>
             <button
                 type="button"
-                aria-label="Tutup menu navigasi"
+                aria-label="{{ t('nav.closeMenu') }}"
                 class="inline-flex h-9 w-9 shrink-0 items-center justify-center bg-transparent text-[#141414] transition hover:text-[#8C5828] focus:outline-none"
                 @click="drawerOpen = false"
               >

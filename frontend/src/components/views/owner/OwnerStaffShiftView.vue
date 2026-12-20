@@ -15,7 +15,7 @@ defineProps<{
         <div class="flex flex-wrap gap-1.5">
           <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">Raka · WAITER (T-01..T-15)</span>
           <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">Nadia · WAITER (T-16..T-30)</span>
-          <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">Bima · KASIR (POS &amp; Refund)</span>
+          <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">{{ t('ledger.cashierShiftBadge') }}</span>
           <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">Sari · KITCHEN (Dapur)</span>
           <span class="rounded-full border border-[#DFD4C8] bg-white px-2.5 py-0.5 text-[#3B2A1E]">Aldi · BAR (Bar)</span>
         </div>

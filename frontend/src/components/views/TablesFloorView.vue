@@ -1,5 +1,7 @@
 <!-- [Oultra29] TablesFloorView.vue — Denah 30 Meja + Gabung Meja + Meja Extra -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, ref } from 'vue'
 import type { CafeTable, StaffRole, TableState } from '../../types/nadira'
 
@@ -86,7 +88,7 @@ function badgeClass(state: TableState): string {
         <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8A5D38]">
           Floor Plan · Peran {{ activeRole }} · Total {{ counts.total }} Meja ({{ counts.extra }} Extra)
         </p>
-        <h2 class="text-base font-bold text-[#241914]">Denah 30 Meja, Gabung Meja &amp; Meja Extra</h2>
+        <h2 class="text-base font-bold text-[#241914]">{{ t('tables.floorPlanTitle') }}</h2>
       </div>
       <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
         <span class="rounded-md bg-[#EFE7DE] px-2 py-1 text-[#4A3528]">Grup Gabung: {{ counts.mergedGroups }}</span>
