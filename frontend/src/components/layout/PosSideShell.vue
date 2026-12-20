@@ -35,7 +35,7 @@ const drawerOpen = ref<boolean>(false)
 const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = {
   OWNER: {
     label: 'Owner',
-    allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff', 'owner-refund-audit', 'pos-refund', 'tables-floor', 'bar-queue', 'kitchen-queue'],
+    allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff'],
   },
   CASHIER: {
     label: 'CASHIER',
@@ -60,9 +60,9 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
 }
 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
-  { id: 'owner-overview', label: 'Ringkasan Owner' },
-  { id: 'owner-ledger', label: 'Rekap & Pengeluaran' },
-  { id: 'owner-menu', label: 'Manajemen Menu' },
+  { id: 'owner-overview', label: 'Home' },
+  { id: 'owner-ledger', label: 'Laporan Keuangan' },
+  { id: 'owner-menu', label: 'Menu' },
   { id: 'owner-staff', label: 'Manajemen Staf' },
   { id: 'owner-refund-audit', label: 'Audit Refund' },
   { id: 'dev-diagnostics', label: 'Diagnostik & RBAC' },
@@ -73,13 +73,12 @@ const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: str
 ])
 
 
-// [Oultra29] Daftar tab khusus workspace Owner
+// [Oultra29] 4 tab utama workspace Owner
 const ownerNavItems: Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }> = [
-  { id: 'owner-overview', label: 'Ringkasan Owner' },
-  { id: 'owner-ledger', label: 'Rekap & Pengeluaran' },
-  { id: 'owner-menu', label: 'Katalog Menu' },
+  { id: 'owner-overview', label: 'Home' },
+  { id: 'owner-ledger', label: 'Laporan Keuangan' },
+  { id: 'owner-menu', label: 'Menu' },
   { id: 'owner-staff', label: 'Manajemen Staf' },
-  { id: 'owner-refund-audit', label: 'Audit Refund' },
 ]
 const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => {
   const allowed = roleMeta[props.activeRole].allowed

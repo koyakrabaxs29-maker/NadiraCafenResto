@@ -25,7 +25,7 @@ import type {
   TableState,
 } from './types/nadira'
 
-const section = ref<NavSectionId>('pos-refund')
+const section = ref<NavSectionId>('owner-overview')
 const role = ref<StaffRole>('OWNER')
 const activeCategory = ref<'All' | 'Coffee' | 'Resto' | 'Pastry'>('All')
 const ops = ref(getFallbackOpsSnapshot())
@@ -228,8 +228,8 @@ watch(role, (nextRole) => {
   const meta = ROLE_NAV[normalized]
   if (meta) {
     section.value = meta.defaultView as typeof section.value
-  }
-})
+  }
+}, { immediate: true })
 </script>
 
 <template>
@@ -416,7 +416,7 @@ watch(role, (nextRole) => {
     />
 
     <OwnerLedgerView
-      v-else-if="section === 'owner-ledger' && (role === 'OWNER' || role === 'CASHIER')"
+      v-else-if="(section === 'owner-ledger' || section === 'owner-refund-audit') && (role === 'OWNER' || role === 'CASHIER')"
       :role="role"
     />
 
