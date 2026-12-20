@@ -26,7 +26,7 @@ import type {
   TableState,
 } from './types/nadira'
 
-const section = ref<NavSectionId>('owner-overview')
+const section = ref<NavSectionId | 'reservations'>('owner-overview')
 const role = ref<StaffRole>('OWNER')
 const activeCategory = ref<'All' | 'Coffee' | 'Resto' | 'Pastry'>('All')
 const ops = ref(getFallbackOpsSnapshot())
