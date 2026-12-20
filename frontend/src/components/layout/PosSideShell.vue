@@ -23,7 +23,7 @@ const props = withDefaults(
   {
     roleOptions: () => ['OWNER', 'WAITER', 'BARISTA', 'CHEF', 'CASHIER', 'DEVELOPER'],
     brandTitle: 'Nadira Cafe & Resto',
-    brandSubtitle: t('nav.brandSubtitle'),
+    brandSubtitle: '',
   }
 )
 
