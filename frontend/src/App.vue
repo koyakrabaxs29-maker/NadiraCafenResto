@@ -133,13 +133,27 @@ function cycleTableState(tableId: string): void {
 }
 
 function handleSelectTable(tbl: CafeTable): void {
-  if (role.value === 'CHEF' || role.value === 'BARISTA') return
-  if (tbl.activeOrderId) {
-    selectedOrderId.value = tbl.activeOrderId
-    section.value = 'pos-refund'
-  } else {
-    cycleTableState(tbl.id)
+  const anyTbl = tbl as unknown as Record<string, unknown>
+  if (typeof anyTbl.activeOrderId === 'string' && anyTbl.activeOrderId) {
+    selectedOrderId.value = anyTbl.activeOrderId
   }
+  if (role.value === 'WAITER') {
+    const label = String(anyTbl.code ?? anyTbl.label ?? anyTbl.name ?? tbl.id)
+    const zone = typeof anyTbl.zone === 'string' ? anyTbl.zone : undefined
+    const mergedIds = Array.isArray(anyTbl.mergedTableIds) ? (anyTbl.mergedTableIds as string[]) : undefined
+    selectWaiterTable({ id: tbl.id, label, zone, mergedIds }, true)
+    ;(section as { value: string }).value = 'menu-catalog'
+    return
+  }
+  cycleTableState(tbl.id)
+}
+
+function handleCatalogOrderSubmitted(payload: { tableId: string; total: number; count: number }): void {
+  const idx = tables.value.findIndex((t) => t.id === payload.tableId)
+  if (idx !== -1 && tables.value[idx].state === 'AVAILABLE') {
+    tables.value[idx] = { ...tables.value[idx], state: 'OCCUPIED' }
+  }
+  ;(section as { value: string }).value = 'tables-floor'
 }
 
 function mergeTables(tableIds: string[]): void {
@@ -355,7 +369,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
     </div>
 
         <MenuCatalogView
-      v-else-if="section === 'menu-catalog'"
+      v-else-if="(section as string) === 'menu-catalog'"
       :active-role="role"
       @back-to-tables="section = 'tables-floor'"
       @order-submitted="handleCatalogOrderSubmitted"
