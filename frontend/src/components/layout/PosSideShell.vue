@@ -180,7 +180,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
     class="sticky top-0 z-40 h-[72px] w-full border-b border-white/10 bg-[#121212] text-white"
     style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;"
   >
-    <div class="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6"
+    <div class="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
       <div class="flex min-w-0 items-center gap-4">
         <button
           type="button"
