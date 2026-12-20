@@ -44,6 +44,8 @@ const searchQuery = ref('')
 const selectedCategory = ref<'ALL' | MenuCategory>('ALL')
 const onlyAvailable = ref(false)
 const feedbackMessage = ref('')
+const showOwnerForm = ref(true)
+const ownerFormRef = ref<HTMLFormElement | null>(null)
 
 // State pilihan add-on per item untuk WAITER
 const selectedAddonsByItem = ref<Record<string, string[]>>({})
@@ -152,6 +154,15 @@ function submitTableOrder(): void {
       : `Pesanan ${activeTableLabel.value} terkirim (${formatRp(total)}).`
 }
 
+function focusOwnerForm(): void {
+  showOwnerForm.value = true
+  requestAnimationFrame(() => {
+    ownerFormRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const input = ownerFormRef.value?.querySelector('input[type="text"]') as HTMLInputElement | null
+    input?.focus()
+  })
+}
+
 function startCreateMenu(): void {
   editingId.value = null
   formName.value = ''
@@ -166,6 +177,7 @@ function startCreateMenu(): void {
   formAddons.value = []
   newAddonName.value = ''
   newAddonPrice.value = 5000
+  focusOwnerForm()
 }
 
 function startEditMenu(item: MenuCatalogItem): void {
@@ -180,6 +192,7 @@ function startEditMenu(item: MenuCatalogItem): void {
   formNoteId.value = item.noteId
   formNoteEn.value = item.noteEn
   formAddons.value = item.addons.map((a) => ({ ...a }))
+  focusOwnerForm()
 }
 
 function addFormAddon(): void {
@@ -192,6 +205,7 @@ function addFormAddon(): void {
   })
   newAddonName.value = ''
   newAddonPrice.value = 5000
+  focusOwnerForm()
 }
 
 function removeFormAddon(addonId: string): void {
@@ -255,51 +269,58 @@ function handleResetSeed(): void {
 
 <template>
   <section class="space-y-4">
-    <header class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div>
-        <h2 class="text-lg font-semibold text-slate-900">
-          {{
-            isOwner
-              ? (locale === 'en' ? 'Owner Menu & Add-On Catalog' : 'Katalog & Manajemen Menu Owner')
-              : (locale === 'en' ? 'Table Order Catalog' : 'Katalog Pesanan Meja')
-          }}
-        </h2>
-        <p class="text-sm text-slate-600">
-          {{
-            isOwner
-              ? (locale === 'en'
-                  ? 'Manage items, prices, stock, and add-ons synced directly with Waiter.'
-                  : 'Kelola menu, harga, stok, dan add-on yang langsung tersinkron ke akun Waiter.')
-              : `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}`
-          }}
-        </p>
-      </div>
+    <header class="relative overflow-hidden rounded-2xl border border-[#DFD4C8] bg-gradient-to-r from-[#2B2118] via-[#4A3525] to-[#6B4C35] p-5 text-white shadow-sm">
+      <div class="relative flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-medium tracking-wide text-amber-100">
+            <span>{{ isOwner ? 'OWNER CATALOG' : 'WAITER ORDER' }}</span>
+            <span>·</span>
+            <span>nadira_owner_menu_v1</span>
+          </div>
+          <h2 class="text-xl font-semibold tracking-tight text-white">
+            {{
+              isOwner
+                ? (locale === 'en' ? 'Owner Menu & Add-On Catalog' : 'Katalog & Manajemen Menu Owner')
+                : (locale === 'en' ? 'Table Order Catalog' : 'Katalog Pesanan Meja')
+            }}
+          </h2>
+          <p class="text-sm text-amber-50/90">
+            {{
+              isOwner
+                ? (locale === 'en'
+                    ? 'Manage items, prices, stock, and add-ons synced directly with Waiter.'
+                    : 'Kelola menu, harga, stok, dan add-on yang langsung tersinkron ke akun Waiter.')
+                : `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}`
+            }}
+          </p>
+        </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          v-if="!isOwner"
-          type="button"
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          @click="emit('back-to-tables')"
-        >
-          {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
-        </button>
-        <button
-          v-if="isOwner"
-          type="button"
-          class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
-          @click="startCreateMenu"
-        >
-          {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
-        </button>
-        <button
-          v-if="isOwner"
-          type="button"
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          @click="handleResetSeed"
-        >
-          {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-if="!isOwner"
+            type="button"
+            class="rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/20"
+            @click="emit('back-to-tables')"
+          >
+            {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
+          </button>
+          <button
+            v-if="isOwner"
+            type="button"
+            class="rounded-lg bg-amber-400 px-3.5 py-1.5 text-sm font-semibold text-[#2B2118] hover:bg-amber-300"
+            @click="startCreateMenu"
+          >
+            {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
+          </button>
+          <button
+            v-if="isOwner"
+            type="button"
+            class="rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/20"
+            @click="handleResetSeed"
+          >
+            {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
+          </button>
+        </div>
       </div>
     </header>
 
