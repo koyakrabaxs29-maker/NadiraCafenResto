@@ -38,7 +38,7 @@ const props = withDefaults(
     role: 'WAITER',
   }
 )
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const menuCatalog: ReservationMenuOption[] = [
   { id: 'M-01', name: 'Kopi Susu Gula Aren', price: 28000, category: 'Coffee' },
@@ -235,9 +235,9 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
             v-model="selectedTable"
             class="h-10 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-semibold text-stone-900 outline-none focus:border-[#8C5828]"
           >
-            <option v-for="t in tableOptions" :key="t" :value="t">
-              {{ t('reservations.tablePrefix') }} {{ t }} {{ bookedTables.has(t) ? t('reservations.bookedSuffix') : t('reservations.availableSuffix') }}
-            </option>
+            <option v-for="tableCode in tableOptions" :key="tableCode" :value="tableCode">
+            {{ t('reservations.tablePrefix') }} {{ tableCode }} {{ bookedTables.has(tableCode) ? t('reservations.bookedSuffix') : t('reservations.availableSuffix') }}
+          </option>
           </select>
         </div>
 
@@ -345,8 +345,8 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           class="h-8 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-xs font-medium text-stone-800 outline-none"
         >
           <option value="ALL">{{ t('reservations.allStatuses') }}</option>
-          <option value="Menunggu">{{ translateDomainLabel('status', 'Menunggu', locale) }}</option>
-          <option value="Dikonfirmasi">{{ translateDomainLabel('status', 'Dikonfirmasi', locale) }}</option>
+          <option value="Menunggu">{{ translateDomainLabel('status', 'Menunggu', String(locale.value ?? locale)) }}</option>
+          <option value="Dikonfirmasi">{{ translateDomainLabel('status', 'Dikonfirmasi', String(locale.value ?? locale)) }}</option>
           <option value="Check-In">Check-In</option>
           <option value="Batal">{{ t('reservations.cancel') }}</option>
         </select>
