@@ -269,32 +269,32 @@ function handleResetSeed(): void {
 
 <template>
   <section class="space-y-4">
-    <header class="relative overflow-hidden rounded-xl border border-[#3B2C20] bg-gradient-to-r from-[#1A120C] via-[#2A1D13] to-[#17100A] px-5 py-4 text-[#F6EFE6] shadow-sm">
-      <div class="relative flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-1">
-          <p class="text-[10px] font-medium uppercase tracking-[0.2em] text-[#D7B88C]">
+    <header class="relative flex min-h-[124px] items-center overflow-hidden rounded-2xl border border-[#3B2C20] bg-gradient-to-r from-[#1A120C] via-[#2A1D13] to-[#17100A] px-7 py-6 text-[#F6EFE6] shadow-sm">
+      <div class="relative flex w-full flex-wrap items-center justify-between gap-4">
+        <div class="space-y-2">
+          <p class="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D7B88C]">
             {{ isOwner ? 'NADIRA CAFE & RESTO · OWNER' : 'NADIRA CAFE & RESTO · WAITER' }}
           </p>
-          <div class="flex items-center gap-3">
-            <h2 class="text-xl font-semibold leading-tight tracking-tight text-white">
+          <div class="space-y-1.5">
+            <h2 class="text-[28px] font-semibold leading-tight tracking-tight text-white">
               {{
                 isOwner
                   ? (locale === 'en' ? 'Owner Menu & Add-On Catalog' : 'Katalog & Manajemen Menu Owner')
                   : (locale === 'en' ? 'Table Order Catalog' : 'Katalog Pesanan Meja')
               }}
             </h2>
-            <span class="hidden h-[2px] w-10 rounded-full bg-[#C9A26B]/80 sm:inline-block"></span>
+            <div class="h-[2px] w-16 rounded-full bg-[#C9A26B]/85"></div>
           </div>
           <p v-if="!isOwner" class="text-xs text-[#D8CBB8]">
             {{ `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}` }}
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           <button
             v-if="!isOwner"
             type="button"
-            class="rounded-lg border border-[#5B4634] bg-[#2D2016]/80 px-3 py-1.5 text-xs font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
+            class="rounded-xl border border-[#5B4634] bg-[#2D2016]/80 px-4 py-2 text-sm font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
             @click="emit('back-to-tables')"
           >
             {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
@@ -302,7 +302,7 @@ function handleResetSeed(): void {
           <button
             v-if="isOwner"
             type="button"
-            class="rounded-lg bg-[#EAB308] px-3.5 py-1.5 text-xs font-semibold text-[#1E140B] transition hover:bg-[#FACC15]"
+            class="rounded-xl bg-[#EAB308] px-4 py-2 text-sm font-semibold text-[#1E140B] transition hover:bg-[#FACC15]"
             @click="startCreateMenu"
           >
             {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
@@ -310,7 +310,7 @@ function handleResetSeed(): void {
           <button
             v-if="isOwner"
             type="button"
-            class="rounded-lg border border-[#5B4634] bg-[#2D2016]/80 px-3 py-1.5 text-xs font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
+            class="rounded-xl border border-[#5B4634] bg-[#2D2016]/80 px-4 py-2 text-sm font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
             @click="handleResetSeed"
           >
             {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
