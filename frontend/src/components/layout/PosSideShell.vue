@@ -84,7 +84,7 @@ const normalizedRole = computed<StaffRole>(() => {
   return (resolved in roleMeta ? resolved : 'OWNER') as StaffRole
 })
 const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => {
-  const meta = roleMeta[normalizedRole.value] ?? roleMeta.OWNER
+  const meta = roleMeta[normalizedRole] ?? roleMeta.OWNER
   const allowed = meta.allowed ?? []
   const seen = new Set<NavSectionId>()
   const items = allNavItems.value.filter((item) => {
@@ -93,7 +93,7 @@ const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?:
     return true
   })
   if (items.length > 0) return items
-  if (normalizedRole.value === 'OWNER') {
+  if (normalizedRole === 'OWNER') {
     return [
       { id: 'owner-overview', label: 'Home' },
       { id: 'owner-ledger', label: 'Laporan Keuangan' },
@@ -268,7 +268,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
           <div class="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500">
             <p class="font-semibold text-neutral-700">{{ props.brandSubtitle }}</p>
-            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole.value) }}</p>
+            <p class="mt-0.5">Peran aktif: {{ roleLabel(normalizedRole) }}</p>
           </div>
         </aside>
       </div>
