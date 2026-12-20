@@ -330,8 +330,8 @@ function exportCsv(): void {
           <thead>
             <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
               <th class="py-2.5 pr-3 font-semibold">ID</th>
-              <th class="py-2.5 pr-3 font-semibold">Waktu</th>
-              <th class="py-2.5 pr-3 font-semibold">Kategori</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colTime') }}</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colCategory') }}</th>
               <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colDescription') }}</th>
               <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colChannel') }}</th>
               <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colActor') }}</th>

@@ -207,8 +207,8 @@ function formatNumber(value: number): string {
         <table class="w-full text-left text-xs">
           <thead>
             <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
-              <th class="py-2 pr-3 font-semibold">Jam</th>
-              <th class="py-2 pr-3 font-semibold">Kategori</th>
+              <th class="py-2 pr-3 font-semibold">{{ t('overview.colTime') }}</th>
+              <th class="py-2 pr-3 font-semibold">{{ t('overview.colCategory') }}</th>
               <th class="py-2 pr-3 font-semibold">{{ t('overview.colDescription') }}</th>
               <th class="py-2 pr-3 font-semibold">{{ t('overview.colChannel') }}</th>
               <th class="py-2 text-right font-semibold">{{ t('overview.colAmount') }}</th>
