@@ -59,7 +59,12 @@
                          "colGuests":  "PARTY",
                          "colTime":  "TIME",
                          "colPreOrder":  "PRE-ORDER",
-                         "colAction":  "ACTION"
+                         "colAction":  "ACTION",
+                         "guestRequired":  "Guest name is required.",
+                         "guestMinError":  "Guest count must be at least 1.",
+                         "timeRequired":  "Arrival time is required.",
+                         "bookedSuffix":  "(Booked)",
+                         "tablePrefix":  "Table"
                      },
     "common":  {
                    "language":  "Language"

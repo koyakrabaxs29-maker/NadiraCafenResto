@@ -59,7 +59,12 @@
                          "colGuests":  "TAMU",
                          "colTime":  "JAM",
                          "colPreOrder":  "PRE-ORDER",
-                         "colAction":  "AKSI"
+                         "colAction":  "AKSI",
+                         "guestRequired":  "Nama pemesan wajib diisi.",
+                         "guestMinError":  "Jumlah tamu minimal 1 orang.",
+                         "timeRequired":  "Jam kedatangan wajib diisi.",
+                         "bookedSuffix":  "(Terbooking)",
+                         "tablePrefix":  "Meja"
                      },
     "common":  {
                    "language":  "Bahasa"

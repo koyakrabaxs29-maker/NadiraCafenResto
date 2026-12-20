@@ -148,15 +148,15 @@ function createReservation(): void {
   formError.value = ''
   const name = customerName.value.trim()
   if (!name) {
-    formError.value = '{{ t('reservations.guestName') }} wajib diisi.'
+    formError.value = t('reservations.guestRequired')
     return
   }
   if (!guestCount.value || guestCount.value < 1) {
-    formError.value = '{{ t('reservations.guestCount') }} minimal 1 orang.'
+    formError.value = t('reservations.guestMinError')
     return
   }
   if (!arrivalTime.value) {
-    formError.value = '{{ t('reservations.arrivalTime') }} wajib diisi.'
+    formError.value = t('reservations.timeRequired')
     return
   }
 
