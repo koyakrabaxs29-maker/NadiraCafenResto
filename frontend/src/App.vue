@@ -420,9 +420,10 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
         :role="role"
       />
 
-    <OwnerMenuManagerView
+    <MenuCatalogView
       v-else-if="section === 'owner-menu' && role === 'OWNER'"
-      :role="role"
+      active-role="OWNER"
+      @back-to-tables="section = 'owner-overview'"
     />
 
     <OwnerStaffShiftView

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // [Oultra29] Katalog Menu terpadu: CRUD + Add-On untuk OWNER & Order Per-Meja untuk WAITER
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   ownerMenuItems,
@@ -69,6 +69,17 @@ const stations: MenuStation[] = ['Bar', 'Kitchen', 'Pastry']
 
 function formatAddonNames(addons?: Array<{ name: string }>): string { return (addons ?? []).map((a) => a.name).join(', ') }
 
+
+onMounted(() => {
+  try {
+    if (typeof window !== 'undefined' && !window.localStorage.getItem('nadira_owner_menu_v1')) {
+      saveOwnerMenu(ownerMenuItems.value)
+    }
+  } catch {
+    // Abaikan jika storage diblokir browser
+  }
+})
+
 function formatRp(value: number): string {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -76,6 +87,15 @@ function formatRp(value: number): string {
     maximumFractionDigits: 0,
   }).format(Math.max(0, Number(value) || 0))
 }
+
+
+const catalogStats = computed(() => {
+  const total = ownerMenuItems.value.length
+  const available = ownerMenuItems.value.filter((i) => i.available).length
+  const soldOut = total - available
+  const withAddons = ownerMenuItems.value.filter((i) => i.addons.length > 0).length
+  return { total, available, soldOut, withAddons }
+})
 
 const filteredItems = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
@@ -290,6 +310,36 @@ function handleResetSeed(): void {
       {{ feedbackMessage }}
     </p>
 
+    <div
+      v-if="isOwner"
+      class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+    >
+      <div class="rounded-xl border border-slate-200 bg-white p-3">
+        <p class="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          {{ locale === 'en' ? 'Total Menus' : 'Total Menu' }}
+        </p>
+        <p class="mt-1 text-xl font-semibold text-slate-900 tabular-nums">{{ catalogStats.total }}</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-3">
+        <p class="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          {{ locale === 'en' ? 'Available' : 'Tersedia' }}
+        </p>
+        <p class="mt-1 text-xl font-semibold text-emerald-700 tabular-nums">{{ catalogStats.available }}</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-3">
+        <p class="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          {{ locale === 'en' ? 'Sold Out' : 'Habis' }}
+        </p>
+        <p class="mt-1 text-xl font-semibold text-rose-600 tabular-nums">{{ catalogStats.soldOut }}</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-3">
+        <p class="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          {{ locale === 'en' ? 'With Add-Ons' : 'Punya Add-On' }}
+        </p>
+        <p class="mt-1 text-xl font-semibold text-slate-900 tabular-nums">{{ catalogStats.withAddons }}</p>
+      </div>
+    </div>
+
     <!-- Panel CRUD Owner -->
     <form
       v-if="isOwner"
@@ -355,6 +405,29 @@ function handleResetSeed(): void {
           <input v-model="formPreOrder" type="checkbox" />
           Pre-Order
         </label>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ locale === 'en' ? 'Note (ID)' : 'Catatan (ID)' }}
+        </label>
+        <input
+          v-model="formNoteId"
+          type="text"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          placeholder="Deskripsi singkat menu (Indonesia)"
+        />
+      </div>
+      <div class="md:col-span-2">
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ locale === 'en' ? 'Note (EN)' : 'Catatan (EN)' }}
+        </label>
+        <input
+          v-model="formNoteEn"
+          type="text"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          placeholder="Short menu description (English)"
+        />
       </div>
 
       <!-- Kelola Add-On Menu -->
