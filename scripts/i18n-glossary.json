@@ -1,0 +1,23 @@
+{
+  "lockedKeys": {
+    "overview.colTime": "Time",
+    "reservations.colTime": "Time",
+    "reservations.colAction": "Action",
+    "overview.activeOrdersHint": "{count} active / monitored orders"
+  },
+  "terms": {
+    "Jam": "Time",
+    "Waktu": "Time",
+    "Kategori": "Category",
+    "Aksi": "Action",
+    "Catatan": "Notes",
+    "Penjualan POS": "POS Sales",
+    "Belanja Bahan": "Ingredients & Supplies",
+    "Operasional": "Operations",
+    "Refund / Retur": "Refund / Return",
+    "Kas Kecil": "Petty Cash",
+    "Dikonfirmasi": "Confirmed",
+    "Menunggu": "Pending",
+    "Batal": "Cancelled"
+  }
+}
