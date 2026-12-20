@@ -172,7 +172,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
         <aside class="flex h-full w-72 max-w-[85vw] flex-col border-r border-[#3D2A20] bg-[#241914] text-[#F5EFEA] shadow-2xl">
           <div class="flex items-center justify-between border-b border-[#3D2A20] px-4 py-3.5">
             <div>
-              <p class="text-sm font-bold text-[#F6E7D7]"><span class="inline-flex items-center gap-2 whitespace-nowrap"><svg class="h-5 w-5 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg><span>Nadira Cafe &amp; Resto</span></span> &amp; Resto</p>
+              <p class="text-sm font-bold text-[#F6E7D7]"><span class="inline-flex items-center gap-2 whitespace-nowrap"><svg class="h-5 w-5 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg><span>Nadira Cafe &amp; Resto</span></span></p>
               
             </div>
             <button
