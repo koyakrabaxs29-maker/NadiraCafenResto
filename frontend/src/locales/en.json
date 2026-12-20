@@ -64,7 +64,10 @@
                          "guestMinError":  "Guest count must be at least 1.",
                          "timeRequired":  "Arrival time is required.",
                          "bookedSuffix":  "(Booked)",
-                         "tablePrefix":  "Table"
+                         "tablePrefix":  "Table",
+                         "emptyStatus":  "No reservations found for this status.",
+                         "colGuestShort":  "Guest",
+                         "colGuestsShort":  "Party"
                      },
     "common":  {
                    "language":  "Language"
@@ -103,7 +106,10 @@
                      "filterOut":  "Out",
                      "menuCardTitle":  "Menu Catalog",
                      "staffCardTitle":  "Staff \u0026 Shift Management",
-                     "staffCardDesc":  "Monitor Waiter, Cashier, Kitchen, and Bar shift assignments."
+                     "staffCardDesc":  "Monitor Waiter, Cashier, Kitchen, and Bar shift assignments.",
+                     "colDescription":  "Description",
+                     "colChannel":  "Channel",
+                     "colAmount":  "Amount"
                  },
     "ledger":  {
                    "titleOwner":  "Financial Report \u0026 Cash Ledger",
@@ -122,7 +128,15 @@
                    "cashOutHint":  "Ingredients, operations \u0026 refunds",
                    "netHint":  "Cash in minus cash out",
                    "allChannels":  "All Channels",
-                   "searchPlaceholder":  "Search category, ID, or note..."
+                   "searchPlaceholder":  "Search category, ID, or note...",
+                   "categoryPlaceholder":  "Category (e.g. Ingredient Spend)",
+                   "channelPlaceholder":  "Channel (QRIS / Cash / Transfer)",
+                   "amountPlaceholder":  "Amount (IDR)",
+                   "colDescription":  "Description",
+                   "colChannel":  "Channel",
+                   "colActor":  "Staff",
+                   "colAmount":  "Amount",
+                   "defaultManualNote":  "Manual ledger entry"
                },
     "menuView":  {
                      "title":  "Menu \u0026 Stock Management",

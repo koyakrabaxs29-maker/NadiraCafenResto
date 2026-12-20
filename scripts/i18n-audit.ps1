@@ -17,7 +17,7 @@ function Get-KeyPaths($obj, $prefix = '') {
 $idKeys = Get-KeyPaths $idObj | Sort-Object
 $enKeys = Get-KeyPaths $enObj | Sort-Object
 $diff = Compare-Object -ReferenceObject $idKeys -DifferenceObject $enKeys
-"Parity: ID=$($idKeys.Count), EN=$($enKeys.Count), Diff=$($diff.Count)"
+"Parity: ID=$($idKeys.Count), EN=$($enKeys.Count), Diff=$(@($diff).Count)"
 if ($diff) { $diff | Format-Table -AutoSize }
 
 $pattern = 'Akun:|Rasio|Proporsi|Rangkuman|Catat Mutasi|Keterangan|Manajemen|AKUN SHIFT|Reservasi|Pemesan|Tamu|Kedatangan|Daftar Menu|Catatan|Dikonfirmasi|Menunggu|Tidak ada|Semua|Masuk|Keluar|Kanal|Petugas|Nominal|Tunai|Kas Kecil|Belanja|Operasional|Terhubung|Fallback|Pembukuan|Audit Refund'

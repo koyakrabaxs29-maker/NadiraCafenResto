@@ -108,7 +108,7 @@ function formatNumber(value: number): string {
           {{ formatIdr(cashOutAmount) }}
         </p>
         <p class="mt-2 text-xs text-stone-500">
-          Termasuk refund {{ formatIdr(refundAmount) }}
+          {{ t('overview.refundIncluded', { amount: formatIdr(refundAmount) }) }}
         </p>
       </div>
 
@@ -138,14 +138,14 @@ function formatNumber(value: number): string {
             class="border-b border-stone-900 pb-0.5 text-stone-900 transition hover:border-stone-500 hover:text-stone-600"
             @click="emit('navigate', 'owner-ledger')"
           >
-            Pembukuan →
+            {{ t('overview.bookkeeping') }} →
           </button>
           <button
             type="button"
             class="border-b border-stone-400 pb-0.5 text-stone-600 transition hover:border-stone-900 hover:text-stone-900"
             @click="emit('navigate', 'owner-refund-audit')"
           >
-            Audit Refund →
+            {{ t('overview.refundAudit') }} →
           </button>
         </div>
       </div>
@@ -156,7 +156,7 @@ function formatNumber(value: number): string {
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="font-semibold text-stone-800">{{ t('overview.cashRatioTitle') }}</span>
         <span class="tabular-nums text-stone-500">
-          Keluar {{ formatIdr(cashOutAmount) }} / Masuk {{ formatIdr(cashInAmount) }} ({{ outRatioPercent }}%)
+          {{ t('overview.outOfInRatio', { out: formatIdr(cashOutAmount), in: formatIdr(cashInAmount), pct: outRatioPercent }) }}
         </span>
       </div>
       <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-stone-100">
@@ -209,9 +209,9 @@ function formatNumber(value: number): string {
             <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
               <th class="py-2 pr-3 font-semibold">Jam</th>
               <th class="py-2 pr-3 font-semibold">Kategori</th>
-              <th class="py-2 pr-3 font-semibold">Keterangan</th>
-              <th class="py-2 pr-3 font-semibold">Kanal</th>
-              <th class="py-2 text-right font-semibold">Nominal</th>
+              <th class="py-2 pr-3 font-semibold">{{ t('overview.colDescription') }}</th>
+              <th class="py-2 pr-3 font-semibold">{{ t('overview.colChannel') }}</th>
+              <th class="py-2 text-right font-semibold">{{ t('overview.colAmount') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
@@ -259,7 +259,7 @@ function formatNumber(value: number): string {
         @click="emit('navigate', 'owner-staff')"
       >
         <div class="flex items-center justify-between">
-          <span class="text-sm font-semibold text-stone-900">Manajemen Staf &amp; Shift</span>
+          <span class="text-sm font-semibold text-stone-900">{{ t('overview.staffCardTitle') }}</span>
           <span class="text-xs text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-stone-700">→</span>
         </div>
         <p class="mt-1.5 text-xs text-stone-500">

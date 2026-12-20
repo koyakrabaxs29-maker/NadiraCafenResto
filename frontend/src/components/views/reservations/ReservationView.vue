@@ -357,8 +357,8 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           <thead>
             <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
               <th class="py-2.5 pr-3 font-semibold">Meja</th>
-              <th class="py-2.5 pr-3 font-semibold">Pemesan</th>
-              <th class="py-2.5 pr-3 font-semibold">Tamu</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colGuestShort') }}</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('reservations.colGuestsShort') }}</th>
               <th class="py-2.5 pr-3 font-semibold">Jam</th>
               <th class="py-2.5 pr-3 font-semibold">Waitress</th>
               <th class="py-2.5 pr-3 font-semibold">Pre-Order</th>
@@ -413,7 +413,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
             </tr>
             <tr v-if="filteredReservations.length === 0">
               <td colspan="8" class="py-8 text-center text-stone-400">
-                Belum ada data reservasi untuk status ini.
+                {{ t('reservations.emptyStatus') }}
               </td>
             </tr>
           </tbody>

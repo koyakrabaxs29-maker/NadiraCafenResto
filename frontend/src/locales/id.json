@@ -64,7 +64,8 @@
                          "guestMinError":  "Jumlah tamu minimal 1 orang.",
                          "timeRequired":  "Jam kedatangan wajib diisi.",
                          "bookedSuffix":  "(Terbooking)",
-                         "tablePrefix":  "Meja"
+                         "tablePrefix":  "Meja",
+                         "emptyStatus":  "Belum ada data reservasi untuk status ini."
                      },
     "common":  {
                    "language":  "Bahasa"
@@ -103,7 +104,10 @@
                      "filterOut":  "Keluar",
                      "menuCardTitle":  "Katalog Menu",
                      "staffCardTitle":  "Manajemen Staf \u0026 Shift",
-                     "staffCardDesc":  "Pantau pembagian shift Waiter, Kasir, Kitchen, dan Bar."
+                     "staffCardDesc":  "Pantau pembagian shift Waiter, Kasir, Kitchen, dan Bar.",
+                     "colDescription":  "Keterangan",
+                     "colChannel":  "Kanal",
+                     "colAmount":  "Nominal"
                  },
     "ledger":  {
                    "titleOwner":  "Laporan Keuangan \u0026 Buku Kas",
@@ -122,7 +126,15 @@
                    "cashOutHint":  "Bahan, operasional \u0026 refund",
                    "netHint":  "Selisih masuk dikurangi keluar",
                    "allChannels":  "Semua Kanal",
-                   "searchPlaceholder":  "Cari kategori, ID, atau keterangan..."
+                   "searchPlaceholder":  "Cari kategori, ID, atau keterangan...",
+                   "categoryPlaceholder":  "Kategori (mis. Belanja Bahan)",
+                   "channelPlaceholder":  "Kanal (QRIS / Tunai / Transfer)",
+                   "amountPlaceholder":  "Nominal (IDR)",
+                   "colDescription":  "Keterangan",
+                   "colChannel":  "Kanal",
+                   "colActor":  "Petugas",
+                   "colAmount":  "Nominal",
+                   "defaultManualNote":  "Catatan manual pembukuan"
                },
     "menuView":  {
                      "title":  "Manajemen Menu \u0026 Stok",

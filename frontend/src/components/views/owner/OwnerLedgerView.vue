@@ -121,7 +121,7 @@ function submitEntry(): void {
     type: draftType.value,
     category: draftCategory.value.trim() || (draftType.value === 'IN' ? 'Kas Masuk' : 'Kas Keluar'),
     channel: draftChannel.value.trim() || 'Tunai',
-    description: draftDescription.value.trim() || 'Catatan manual pembukuan',
+    description: draftDescription.value.trim() || 't('ledger.defaultManualNote')',
     amount,
     actor: props.role || 'OWNER',
   }
@@ -211,7 +211,7 @@ function exportCsv(): void {
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Rasio Beban</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('ledger.expenseRatio') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-stone-900">{{ expenseRatio }}%</p>
         <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
           <div class="h-full rounded-full bg-[#8C5828]" :style="{ width: `${expenseRatio}%` }" />
@@ -224,7 +224,7 @@ function exportCsv(): void {
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-stone-900">{{ t('ledger.manualTitle') }}</h3>
-          <p class="text-xs text-stone-500">Tambahkan pemasukan tambahan atau pengeluaran operasional harian.</p>
+          <p class="text-xs text-stone-500">{{ t('ledger.manualSub') }}</p>
         </div>
       </div>
 
@@ -240,14 +240,14 @@ function exportCsv(): void {
         <input
           v-model="draftCategory"
           type="text"
-          placeholder="Kategori (mis. Belanja Bahan)"
+          :placeholder="t('ledger.categoryPlaceholder')"
           class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
         />
 
         <input
           v-model="draftChannel"
           type="text"
-          placeholder="Kanal (QRIS / Tunai / Transfer)"
+          :placeholder="t('ledger.channelPlaceholder')"
           class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
         />
 
@@ -256,7 +256,7 @@ function exportCsv(): void {
           type="number"
           min="1"
           step="1000"
-          placeholder="Nominal (IDR)"
+          :placeholder="t('ledger.amountPlaceholder')"
           class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs tabular-nums text-stone-900 outline-none focus:border-[#8C5828]"
         />
 
@@ -287,7 +287,7 @@ function exportCsv(): void {
               :class="typeFilter === 'ALL' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-900'"
               @click="typeFilter = 'ALL'"
             >
-              Semua
+              {{ t('overview.filterAll') }}
             </button>
             <button
               type="button"
@@ -295,7 +295,7 @@ function exportCsv(): void {
               :class="typeFilter === 'IN' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-stone-500 hover:text-emerald-800'"
               @click="typeFilter = 'IN'"
             >
-              Masuk
+              {{ t('overview.filterIn') }}
             </button>
             <button
               type="button"
@@ -303,7 +303,7 @@ function exportCsv(): void {
               :class="typeFilter === 'OUT' ? 'bg-white text-rose-800 shadow-2xs' : 'text-stone-500 hover:text-rose-800'"
               @click="typeFilter = 'OUT'"
             >
-              Keluar
+              {{ t('overview.filterOut') }}
             </button>
           </div>
 
@@ -332,10 +332,10 @@ function exportCsv(): void {
               <th class="py-2.5 pr-3 font-semibold">ID</th>
               <th class="py-2.5 pr-3 font-semibold">Waktu</th>
               <th class="py-2.5 pr-3 font-semibold">Kategori</th>
-              <th class="py-2.5 pr-3 font-semibold">Keterangan</th>
-              <th class="py-2.5 pr-3 font-semibold">Kanal</th>
-              <th class="py-2.5 pr-3 font-semibold">Petugas</th>
-              <th class="py-2.5 text-right font-semibold">Nominal</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colDescription') }}</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colChannel') }}</th>
+              <th class="py-2.5 pr-3 font-semibold">{{ t('ledger.colActor') }}</th>
+              <th class="py-2.5 text-right font-semibold">{{ t('ledger.colAmount') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
