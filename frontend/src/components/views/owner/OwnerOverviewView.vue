@@ -74,32 +74,17 @@ function formatNumber(value: number): string {
 
 <template>
   <section class="space-y-6">
-    <!-- Header Editorial -->
-    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
-      <div class="space-y-1">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">
+    <!-- [Oultra29] Banner Editorial Atas (tanpa indikator API) -->
+    <div class="relative overflow-hidden rounded-2xl border border-[#2C221B] bg-gradient-to-r from-[#14100D] via-[#1E1713] to-[#2B2019] px-6 py-6 text-white shadow-sm">
+      <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#C99A6B]/15 blur-2xl" />
+      <div class="relative flex flex-col gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
           Nadira Cafe &amp; Resto · {{ role }}
         </p>
-        <h2 class="text-2xl font-semibold tracking-tight text-stone-900">
+        <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
           Ringkasan Bisnis &amp; Operasional
         </h2>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <div
-          class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-          :class="
-            isApiHealthy
-              ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
-              : 'border-amber-200 bg-amber-50/70 text-amber-800'
-          "
-        >
-          <span
-            class="h-2 w-2 rounded-full"
-            :class="isApiHealthy ? 'bg-emerald-500' : 'bg-amber-500'"
-          />
-          <span>{{ apiStatusLabel }}</span>
-        </div>
+        <div class="mt-1 h-[2px] w-16 rounded-full bg-[#C99A6B]" />
       </div>
     </div>
 
