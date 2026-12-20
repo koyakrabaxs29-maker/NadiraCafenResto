@@ -196,8 +196,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           class="inline-flex min-w-0 items-center gap-2.5 bg-transparent text-left text-sm sm:text-base font-extrabold tracking-tight text-white truncate"
           @click="choose(visibleNavItems[0]?.id ?? 'owner-overview')"
         >
-          <svg class="h-6 w-6 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg>
-          <span>{{ props.brandTitle }}</span>
+          <img src="/logo-nadira.png" alt="Nadira Cafe & Resto" class="h-11 w-auto max-w-[190px] object-contain brightness-0 invert" />
         </button>
 
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
@@ -259,11 +258,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
               </button>
 
               <div class="flex min-w-0 items-center gap-2">
-                <svg class="h-6 w-6 shrink-0 text-[#2A1D15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg>
-                <span class="truncate text-[17px] font-extrabold tracking-tight text-[#141414]">
-                  {{ props.brandTitle }}
-                </span>
-              </div>
+                
+                  <img src="/logo-nadira.png" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
+                </div>
             </div>
           </div>
 
