@@ -19,7 +19,7 @@ const emit = defineEmits<{
   (e: 'inspect-ledger', orderId: string): void
 }>()
 
-const reason = ref<string>('{{ t('refunds.reasonWrongMenu') }}')
+const reason = ref<string>(t('refunds.reasonWrongMenu'))
 const idempotencyKey = ref<string>('')
 
 function makeKey(orderId: string): string {
@@ -62,7 +62,7 @@ function handleSubmit(): void {
       <div>
         <label class="block text-xs font-medium text-stone-700">{{ t('refunds.reasonLabel') }}</label>
         <select v-model="reason" :disabled="activeStatus === 'in-progress'" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-          <option value="{{ t('refunds.reasonWrongMenu') }}">{{ t('refunds.reasonWrongMenu') }}</option>
+          <option value="t('refunds.reasonWrongMenu')">t('refunds.reasonWrongMenu')</option>
           <option value="Pesanan dibatalkan pelanggan">Pesanan dibatalkan pelanggan</option>
           <option value="Kualitas produk tidak sesuai">Kualitas produk tidak sesuai</option>
         </select>
