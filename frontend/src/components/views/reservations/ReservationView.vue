@@ -345,8 +345,8 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           class="h-8 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-xs font-medium text-stone-800 outline-none"
         >
           <option value="ALL">{{ t('reservations.allStatuses') }}</option>
-          <option value="Menunggu">{{ translateDomainLabel('status', 'Menunggu', String(locale.value ?? locale)) }}</option>
-          <option value="Dikonfirmasi">{{ translateDomainLabel('status', 'Dikonfirmasi', String(locale.value ?? locale)) }}</option>
+          <option value="Menunggu">{{ translateDomainLabel('status', 'Menunggu', locale) }}</option>
+          <option value="Dikonfirmasi">{{ translateDomainLabel('status', 'Dikonfirmasi', locale) }}</option>
           <option value="Check-In">Check-In</option>
           <option value="Batal">{{ t('reservations.cancel') }}</option>
         </select>
