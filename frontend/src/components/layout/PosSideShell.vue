@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // [Oultra29] Shell navigasi 6 peran dengan header tinggi & side navbar putih ala referensi
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { NavSectionId, StaffRole } from '../../types/nadira'
 
 const props = withDefaults(
@@ -120,8 +120,32 @@ function onRoleChange(event: Event): void {
   emit('update:activeRole', target.value as StaffRole)
 }
 
+// [Oultra29] Simpan & pulihkan tab aktif per peran agar tidak reset ke Home saat refresh
+function sectionStorageKey(role: StaffRole): string {
+  return `nadira_active_section_${role}`
+}
+
+function readSavedSection(role: StaffRole): NavSectionId | null {
+  try {
+    const saved = window.localStorage.getItem(sectionStorageKey(role)) as NavSectionId | null
+    if (!saved) return null
+    const allowed = roleMeta[role]?.allowed ?? []
+    return allowed.includes(saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function writeSavedSection(role: StaffRole, section: NavSectionId): void {
+  try {
+    window.localStorage.setItem(sectionStorageKey(role), section)
+  } catch {
+    // Abaikan jika storage diblokir browser
+  }
+}
 function choose(id: NavSectionId): void {
   emit('update:activeSection', id)
+  writeSavedSection(normalizedRole.value, id)
   drawerOpen.value = false
 }
 
@@ -129,7 +153,23 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.key === 'Escape' && drawerOpen.value) drawerOpen.value = false
 }
 
-onMounted(() => window.addEventListener('keydown', onKeyDown))
+onMounted(() => {
+  window.addEventListener('keydown', onKeyDown)
+  const saved = readSavedSection(normalizedRole.value)
+  if (saved && saved !== props.activeSection) {
+    emit('update:activeSection', saved)
+  }
+})
+
+watch(
+  () => normalizedRole.value,
+  (role) => {
+    const saved = readSavedSection(role)
+    if (saved && saved !== props.activeSection) {
+      emit('update:activeSection', saved)
+    }
+  }
+)
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 </script>
 
@@ -165,11 +205,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
             v-for="item in visibleNavItems"
             :key="item.id"
             type="button"
-            class="whitespace-nowrap rounded-md px-3.5 py-2 text-[15px] font-semibold tracking-wide transition"
+            class="relative whitespace-nowrap px-2 py-2.5 text-[15px] font-semibold tracking-wide transition after:absolute after:inset-x-0 after:-bottom-[1px] after:h-[2px] after:origin-left after:rounded-full after:bg-[#E5C9A8] after:transition-transform after:duration-200"
             :class="
               item.id === props.activeSection
-                ? 'bg-[#C99A6B] text-[#140E0A]'
-                : 'text-neutral-200 hover:bg-white/10 hover:text-white'
+                ? 'text-white after:scale-x-100'
+                : 'text-neutral-300 hover:text-white after:scale-x-0'
             "
             @click="choose(item.id)"
           >
