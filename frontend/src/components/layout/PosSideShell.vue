@@ -246,12 +246,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           class="flex h-full w-[330px] max-w-[88vw] flex-col bg-white text-[#141414] shadow-2xl"
           style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;"
         >
-          <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <div class="flex h-[72px] items-center justify-between px-5">
             <div class="flex min-w-0 items-center">
-              <div class="flex min-w-0 items-center gap-2">
-                
-                  <img :src="logoSrc" @error="($event.target as HTMLImageElement).style.display = 'none'" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
-                </div>
+              <img :src="logoSrc" @error="($event.target as HTMLImageElement).style.display = 'none'" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
             </div>
             <button
                 type="button"
@@ -264,31 +261,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
                 </svg>
               </button>
           </div>
-<aside
-          class="flex h-full w-[330px] max-w-[88vw] flex-col bg-white text-[#141414] shadow-2xl"
-          style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;"
-        >
-          <div class="flex h-[72px] items-center justify-between px-5">
-            <div class="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                aria-label="Tutup menu navigasi"
-                class="inline-flex h-9 w-9 shrink-0 items-center justify-center bg-transparent text-[#141414] transition hover:text-[#8C5828] focus:outline-none"
-                @click="drawerOpen = false"
-              >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
 
-              <div class="flex min-w-0 items-center gap-2">
-                
-                  <img :src="logoSrc" @error="($event.target as HTMLImageElement).style.display = 'none'" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
-                </div>
-            </div>
-          </div>
-
-                    <!-- [Oultra29] Kontrol ganti akun khusus mobile di dalam side navbar -->
+          <!-- [Oultra29] Kontrol ganti akun khusus mobile di dalam side navbar -->
           <div class=" border-neutral-200 px-5 py-3.5 sm:hidden">
             <label for="drawer-role-switcher" class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
               Akun Operasional
