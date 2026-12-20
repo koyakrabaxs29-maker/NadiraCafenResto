@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { setAppLocale, type SupportedLocale } from '../../i18n'
 // [Oultra29] Path aset publik agar tidak gagal di-resolve saat file belum disalin
 const logoSrc = `${import.meta.env.BASE_URL}logo-nadira.png`
 // [Oultra29] Shell navigasi 6 peran dengan header tinggi & side navbar putih ala referensi
@@ -30,6 +32,11 @@ const emit = defineEmits<{
   'update:activeSection': [section: NavSectionId]
   'openQuickRefund': []
 }>()
+const { locale } = useI18n()
+function onLocaleChange(event: Event): void {
+  const val = (event.target as HTMLSelectElement).value as SupportedLocale
+  setAppLocale(val)
+}
 
 const drawerOpen = ref(false)
 

@@ -1,6 +1,7 @@
 <!-- [Oultra29] Menu Reservasi Meja - Terintegrasi Akun Waitress -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 export interface ReservationMenuOption {
   id: string
@@ -31,7 +32,8 @@ export interface ReservationRecord {
 const props = withDefaults(
   defineProps<{
     role?: string
-  }>(),
+  }>()
+const { t } = useI18n(),
   {
     role: 'WAITER',
   }
@@ -202,7 +204,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           {{ pageEyebrow }}
         </p>
         <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-          Reservasi Meja &amp; Pre-Order
+          {{ t('reservations.title') }}
         </h2>
         <div class="mt-1 h-[2px] w-16 rounded-full bg-[#C99A6B]" />
       </div>
@@ -215,7 +217,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
     >
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
         <div>
-          <h3 class="text-sm font-semibold text-stone-900">Buat Reservasi Baru</h3>
+          <h3 class="text-sm font-semibold text-stone-900">{{ t('reservations.newTitle') }}</h3>
           <p class="text-xs text-stone-500">
             Zona otomatis: <strong class="text-stone-800">{{ resolveWaiterZone(selectedTable) }}</strong>
           </p>
@@ -322,7 +324,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           type="submit"
           class="h-10 rounded-lg bg-[#1E1713] px-5 text-xs font-semibold text-white transition hover:bg-[#332720]"
         >
-          Simpan Reservasi
+          {{ t('reservations.saveBtn') }}
         </button>
       </div>
 
@@ -333,7 +335,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
     <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
         <div>
-          <h3 class="text-sm font-semibold text-stone-900">Daftar Reservasi Terjadwal</h3>
+          <h3 class="text-sm font-semibold text-stone-900">{{ t('reservations.listTitle') }}</h3>
           <p class="text-xs text-stone-500">Kelola status kedatangan tamu, zona Waitress, dan pre-order meja.</p>
         </div>
 
