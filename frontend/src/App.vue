@@ -235,28 +235,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
     :closeout-status="ops.closeoutStatus"
     @open-quick-refund="section = 'pos-refund'"
   >
-    <section class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] px-3.5 py-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono font-bold text-[#6E492B]">AKUN SHIFT ({{ role }}):</span>
-        <span
-          v-for="st in staffRoster"
-          :key="st.name"
-          class="rounded-md border px-2 py-0.5 font-mono text-[11px]"
-          :class="st.role === role ? 'border-[#8A5D38] bg-[#F4E7DA] font-bold text-[#241914]' : 'border-[#E5DBD0] bg-white text-[#6A5546]'"
-        >
-          {{ st.name }} · {{ st.role }} ({{ st.area }})
-        </span>
-      </div>
-      <button
-        v-if="role !== 'CHEF' && role !== 'BARISTA'"
-        type="button"
-        class="rounded-md bg-[#EFE7DE] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#241914] hover:bg-[#E4D8CA]"
-        @click="section = 'tables-floor'"
-      >
-        Lihat 30 Meja + Extra
-      </button>
-    </section>
-
+    
     <div v-if="section === 'pos-refund' && (role === 'OWNER' || role === 'CASHIER' || role === 'WAITER')" class="space-y-3">
       <div class="grid gap-3 xl:grid-cols-12">
         <section class="flex flex-col overflow-hidden rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] shadow-sm xl:col-span-5">
