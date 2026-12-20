@@ -38,6 +38,7 @@ const props = withDefaults(
     role: 'WAITER',
   }
 )
+import { formatReservationStatus, formatSeedDescription } from '@/i18n/domainSeedLabels'
 const { t, locale } = useI18n()
 
 const menuCatalog: ReservationMenuOption[] = [
@@ -371,7 +372,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
               <td class="py-3 pr-3 font-mono font-bold text-stone-900">{{ row.tableCode }}</td>
               <td class="py-3 pr-3">
                 <p class="font-semibold text-stone-900">{{ row.customerName }}</p>
-                <p v-if="row.notes" class="text-[11px] text-stone-400">{{ row.notes }}</p>
+                <p v-if="row.notes" class="text-[11px] text-stone-400">{{ formatSeedDescription(row.notes, locale) }}</p>
               </td>
               <td class="py-3 pr-3 tabular-nums">{{ row.guestCount  }} {{ t('reservations.guestUnit') }}</td>
               <td class="py-3 pr-3 font-mono tabular-nums">{{ row.arrivalTime }}</td>
@@ -389,7 +390,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
               </td>
               <td class="py-3 pr-3">
                 <span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-semibold text-stone-800">
-                  {{ row.status }}
+                  {{ formatReservationStatus(row.status, locale) }}
                 </span>
               </td>
               <td class="py-3 text-right">

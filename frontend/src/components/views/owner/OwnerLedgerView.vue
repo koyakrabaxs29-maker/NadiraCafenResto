@@ -1,7 +1,8 @@
 <!-- [Oultra29] Laporan Keuangan & Pembukuan Kas - Editorial View -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '@/i18n/domainSeedLabels'
+const { t, locale } = useI18n()
 import { computed, ref } from 'vue'
 
 export interface LedgerEntryItem {
@@ -342,9 +343,9 @@ function exportCsv(): void {
             <tr v-for="item in filteredEntries" :key="item.id" class="text-stone-700">
               <td class="py-2.5 pr-3 font-mono text-stone-500">{{ item.id }}</td>
               <td class="py-2.5 pr-3 font-mono tabular-nums text-stone-500">{{ item.date }} {{ item.time }}</td>
-              <td class="py-2.5 pr-3 font-medium text-stone-900">{{ item.category }}</td>
-              <td class="py-2.5 pr-3">{{ item.description }}</td>
-              <td class="py-2.5 pr-3 text-stone-500">{{ item.channel }}</td>
+              <td class="py-2.5 pr-3 font-medium text-stone-900">{{ formatDomainCategory(item.category, locale) }}</td>
+              <td class="py-2.5 pr-3">{{ formatSeedDescription(item.description, locale) }}</td>
+              <td class="py-2.5 pr-3 text-stone-500">{{ formatDomainChannel(item.channel, locale) }}</td>
               <td class="py-2.5 pr-3 text-stone-500">{{ item.actor || '-' }}</td>
               <td
                 class="py-2.5 text-right font-semibold tabular-nums"

@@ -1,7 +1,8 @@
 <!-- [Oultra29] {{ t('overview.title') }} - Editorial Cashflow & Operations -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '@/i18n/domainSeedLabels'
+const { t, locale } = useI18n()
 import { computed, ref } from 'vue'
 import type { AppViewId } from '../../../config/roleNav'
 
@@ -217,9 +218,9 @@ function formatNumber(value: number): string {
           <tbody class="divide-y divide-stone-100">
             <tr v-for="item in filteredCashflows" :key="item.id" class="text-stone-700">
               <td class="py-2.5 pr-3 font-mono tabular-nums text-stone-500">{{ item.time }}</td>
-              <td class="py-2.5 pr-3 font-medium text-stone-900">{{ item.category }}</td>
-              <td class="py-2.5 pr-3">{{ item.description }}</td>
-              <td class="py-2.5 pr-3 text-stone-500">{{ item.channel }}</td>
+              <td class="py-2.5 pr-3 font-medium text-stone-900">{{ formatDomainCategory(item.category, locale) }}</td>
+              <td class="py-2.5 pr-3">{{ formatSeedDescription(item.description, locale) }}</td>
+              <td class="py-2.5 pr-3 text-stone-500">{{ formatDomainChannel(item.channel, locale) }}</td>
               <td
                 class="py-2.5 text-right font-semibold tabular-nums"
                 :class="item.type === 'IN' ? 'text-emerald-700' : 'text-rose-700'"
