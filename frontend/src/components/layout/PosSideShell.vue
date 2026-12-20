@@ -34,7 +34,9 @@ const emit = defineEmits<{
 }>()
 const { t, locale } = useI18n()
 function onLocaleChange(event: Event): void {
-  const val = (event.target as HTMLSelectElement).value as SupportedLocale
+  const target = event.target as HTMLSelectElement | null
+  const val = (target?.value === 'en' ? 'en' : 'id') as SupportedLocale
+  locale.value = val
   setAppLocale(val)
 }
 
@@ -230,13 +232,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
       <div class="hidden shrink-0 items-center gap-3 sm:flex">
         <label class="sr-only" for="role-switcher">Pilih Akun Peran</label>
         <div class="flex shrink-0 items-center gap-1.5">
-  <select
-    id="locale-switcher"
-    :value="locale"
-    :aria-label="t('shell.languageAria')"
-    class="h-9 shrink-0 rounded-lg border border-[#3B2E25] bg-[#1A1410] px-2.5 text-xs font-semibold text-[#F4E3CE] outline-none transition focus:border-[#C99A6B]"
-    @change="onLocaleChange"
-  >
+  <select id="locale-switcher" :value="locale" :aria-label="t('shell.languageAria')" class="h-9 shrink-0 cursor-pointer rounded-lg border border-[#3B2E25] bg-[#1A1410] px-2.5 text-xs font-semibold text-[#F4E3CE] outline-none transition hover:border-[#C99A6B] focus:border-[#C99A6B]" @change="onLocaleChange">
     <option value="id">ID</option>
     <option value="en">EN</option>
   </select>
