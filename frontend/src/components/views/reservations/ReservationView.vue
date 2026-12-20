@@ -246,7 +246,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           <input
             v-model="customerName"
             type="text"
-            placeholder="{{ t('reservations.guestPlaceholder') }}"
+            :placeholder="t('reservations.guestPlaceholder')"
             class="h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
           />
         </div>
@@ -318,7 +318,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
         <input
           v-model="notes"
           type="text"
-          placeholder="{{ t('reservations.notesPlaceholder') }}"
+          :placeholder="t('reservations.notesPlaceholder')"
           class="h-10 min-w-[240px] flex-1 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
         />
         <button
