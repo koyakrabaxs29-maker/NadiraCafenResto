@@ -153,12 +153,10 @@ function handleCatalogOrderSubmitted(payload: { tableId: string; total: number; 
   if (idx !== -1) {
     const currentTable = tables.value[idx]
     const nextSubtotal = (Number(currentTable.subtotal) || 0) + (Number(payload.total) || 0)
-    const nextCount = (Number(currentTable.openOrderCount) || 0) + (Number(payload.count) || 0)
     tables.value[idx] = {
       ...currentTable,
       state: currentTable.state === 'AVAILABLE' ? 'OCCUPIED' : currentTable.state,
       subtotal: nextSubtotal,
-      openOrderCount: nextCount,
     }
   }
   ;(section as { value: string }).value = 'tables-floor'
