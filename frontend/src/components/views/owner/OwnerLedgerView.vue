@@ -1,7 +1,7 @@
 <!-- [Oultra29] Laporan Keuangan & Pembukuan Kas - Editorial View -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '@/i18n/domainSeedLabels'
+import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '@/i18n/domainFormatters'
 const { t, locale } = useI18n()
 import { computed, ref } from 'vue'
 

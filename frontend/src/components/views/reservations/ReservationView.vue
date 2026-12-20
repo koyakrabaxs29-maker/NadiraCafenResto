@@ -38,7 +38,7 @@ const props = withDefaults(
     role: 'WAITER',
   }
 )
-import { formatReservationStatus, formatSeedDescription } from '@/i18n/domainSeedLabels'
+import { formatReservationStatus, formatSeedDescription } from '@/i18n/domainFormatters'
 const { t, locale } = useI18n()
 
 const menuCatalog: ReservationMenuOption[] = [
