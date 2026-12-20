@@ -59,7 +59,7 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
     },
 }
 
-const allNavItems = computed<Array<{ id: NavSectionId; label: string }>>(() => [
+const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
   { id: 'owner-overview', label: 'Ringkasan Owner' },
   { id: 'owner-ledger', label: 'Pembukuan' },
   { id: 'owner-menu', label: 'Manajemen Menu' },
