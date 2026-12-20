@@ -1,16 +1,355 @@
-<!-- [Oultra29] Pembukuan & Ledger Owner/Cashier -->
+<!-- [Oultra29] Laporan Keuangan & Pembukuan Kas - Editorial View -->
 <script setup lang="ts">
-defineProps<{
-  role: string
+import { computed, ref } from 'vue'
+
+export interface LedgerEntryItem {
+  id: string
+  date: string
+  time: string
+  type: 'IN' | 'OUT'
+  category: string
+  channel: string
+  description: string
+  amount: number
+  actor?: string
+}
+
+const props = withDefaults(
+  defineProps<{
+    role?: string
+    entries?: LedgerEntryItem[]
+  }>(),
+  {
+    role: 'OWNER',
+    entries: () => [
+      { id: 'LD-101', date: '2026-12-20', time: '15:42', type: 'IN', category: 'Penjualan POS', channel: 'QRIS', description: 'Meja T-04 · Dine-in', amount: 345000, actor: 'Bima' },
+      { id: 'LD-102', date: '2026-12-20', time: '14:18', type: 'OUT', category: 'Belanja Bahan', channel: 'Transfer', description: 'Biji kopi house blend & susu', amount: 680000, actor: 'Owner' },
+      { id: 'LD-103', date: '2026-12-20', time: '13:05', type: 'IN', category: 'Penjualan POS', channel: 'Tunai', description: 'Meja T-11 · Resto & Pastry', amount: 590000, actor: 'Bima' },
+      { id: 'LD-104', date: '2026-12-20', time: '11:50', type: 'OUT', category: 'Operasional', channel: 'Kas Kecil', description: 'Kemasan take-away & gas dapur', amount: 410000, actor: 'Sari' },
+      { id: 'LD-105', date: '2026-12-20', time: '10:20', type: 'OUT', category: 'Refund / Retur', channel: 'POS Refund', description: 'Koreksi item pesanan #ORD-108', amount: 135000, actor: 'Bima' },
+      { id: 'LD-106', date: '2026-12-20', time: '09:15', type: 'IN', category: 'Penjualan POS', channel: 'EDC', description: 'Meja T-02 · Sarapan & Kopi', amount: 420000, actor: 'Bima' },
+    ],
+  }
+)
+
+const emit = defineEmits<{
+  (e: 'add-entry', entry: LedgerEntryItem): void
 }>()
+
+const localEntries = ref<LedgerEntryItem[]>([])
+const typeFilter = ref<'ALL' | 'IN' | 'OUT'>('ALL')
+const channelFilter = ref<string>('ALL')
+const searchQuery = ref<string>('')
+
+const draftType = ref<'IN' | 'OUT'>('IN')
+const draftCategory = ref<string>('Penjualan POS')
+const draftChannel = ref<string>('QRIS')
+const draftAmount = ref<number>(0)
+const draftDescription = ref<string>('')
+
+const allEntries = computed<LedgerEntryItem[]>(() => [
+  ...localEntries.value,
+  ...props.entries,
+])
+
+const channels = computed<string[]>(() => {
+  const set = new Set<string>(allEntries.value.map((e) => e.channel))
+  return ['ALL', ...Array.from(set)]
+})
+
+const totalIn = computed(() =>
+  allEntries.value.filter((e) => e.type === 'IN').reduce((sum, e) => sum + e.amount, 0)
+)
+
+const totalOut = computed(() =>
+  allEntries.value.filter((e) => e.type === 'OUT').reduce((sum, e) => sum + e.amount, 0)
+)
+
+const netBalance = computed(() => totalIn.value - totalOut.value)
+
+const expenseRatio = computed(() => {
+  if (totalIn.value <= 0) return 0
+  return Math.min(100, Math.round((totalOut.value / totalIn.value) * 100))
+})
+
+const filteredEntries = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return allEntries.value.filter((item) => {
+    if (typeFilter.value !== 'ALL' && item.type !== typeFilter.value) return false
+    if (channelFilter.value !== 'ALL' && item.channel !== channelFilter.value) return false
+    if (!q) return true
+    return (
+      item.category.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.channel.toLowerCase().includes(q) ||
+      item.id.toLowerCase().includes(q)
+    )
+  })
+})
+
+function formatIdr(value: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+function submitEntry(): void {
+  const amount = Number(draftAmount.value)
+  if (!Number.isFinite(amount) || amount <= 0) return
+
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const newItem: LedgerEntryItem = {
+    id: `LD-${now.getTime().toString().slice(-5)}`,
+    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    type: draftType.value,
+    category: draftCategory.value.trim() || (draftType.value === 'IN' ? 'Kas Masuk' : 'Kas Keluar'),
+    channel: draftChannel.value.trim() || 'Tunai',
+    description: draftDescription.value.trim() || 'Catatan manual pembukuan',
+    amount,
+    actor: props.role || 'OWNER',
+  }
+
+  localEntries.value = [newItem, ...localEntries.value]
+  emit('add-entry', newItem)
+  draftAmount.value = 0
+  draftDescription.value = ''
+}
+
+function exportCsv(): void {
+  const header = ['ID', 'Tanggal', 'Jam', 'Jenis', 'Kategori', 'Kanal', 'Keterangan', 'Nominal', 'Petugas']
+  const rows = filteredEntries.value.map((r) => [
+    r.id,
+    r.date,
+    r.time,
+    r.type === 'IN' ? 'MASUK' : 'KELUAR',
+    r.category,
+    r.channel,
+    r.description,
+    String(r.amount),
+    r.actor ?? '',
+  ])
+
+  const escape = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const csv = [header, ...rows].map((row) => row.map(escape).join(';')).join('\r\n')
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `laporan-keuangan-nadira-${new Date().toISOString().slice(0, 10)}.csv`
+  link.click()
+  URL.revokeObjectURL(url)
+}
 </script>
 
 <template>
-  <section class="rounded-xl border border-stone-300 bg-white p-5 space-y-3">
-    <div class="text-xs uppercase tracking-wider text-stone-500">Role: {{ role }}</div>
-    <h2 class="text-lg font-semibold text-stone-900">Pembukuan & Ledger Shift</h2>
-    <p class="text-sm text-stone-600">
-      Rekonsiliasi omzet, pajak, metode pembayaran, dan penutupan shift. Sambungkan ke endpoint ledger/export CSV saat siap.
-    </p>
+  <section class="space-y-6">
+    <!-- Banner Editorial -->
+    <div class="relative overflow-hidden rounded-2xl border border-[#2C221B] bg-gradient-to-r from-[#14100D] via-[#1E1713] to-[#2B2019] px-6 py-6 text-white shadow-sm">
+      <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#C99A6B]/15 blur-2xl" />
+      <div class="relative flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
+            Nadira Cafe &amp; Resto · {{ role }}
+          </p>
+          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+            Laporan Keuangan &amp; Buku Kas
+          </h2>
+          <div class="h-[2px] w-16 rounded-full bg-[#C99A6B]" />
+        </div>
+
+        <button
+          type="button"
+          class="rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25"
+          @click="exportCsv"
+        >
+          Ekspor CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Ringkasan -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
+        <p class="text-xs font-medium text-stone-500">Total Uang Masuk</p>
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-800">{{ formatIdr(totalIn) }}</p>
+        <p class="mt-2 text-xs text-stone-500">Akumulasi POS &amp; kas masuk</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
+        <p class="text-xs font-medium text-stone-500">Total Uang Keluar</p>
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-800">{{ formatIdr(totalOut) }}</p>
+        <p class="mt-2 text-xs text-stone-500">Bahan, operasional &amp; refund</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
+        <p class="text-xs font-medium text-stone-500">Saldo Bersih</p>
+        <p
+          class="mt-2 text-2xl font-semibold tabular-nums"
+          :class="netBalance >= 0 ? 'text-stone-900' : 'text-rose-800'"
+        >
+          {{ netBalance >= 0 ? '+' : '' }}{{ formatIdr(netBalance) }}
+        </p>
+        <p class="mt-2 text-xs text-stone-500">Selisih masuk dikurangi keluar</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
+        <p class="text-xs font-medium text-stone-500">Rasio Beban</p>
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-stone-900">{{ expenseRatio }}%</p>
+        <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+          <div class="h-full rounded-full bg-[#8C5828]" :style="{ width: `${expenseRatio}%` }" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Catat Kas Cepat -->
+    <form
+      class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs"
+      @submit.prevent="submitEntry"
+    >
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold text-stone-900">Catat Mutasi Kas Manual</h3>
+          <p class="text-xs text-stone-500">Tambahkan pemasukan tambahan atau pengeluaran operasional harian.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <select
+          v-model="draftType"
+          class="h-10 rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-semibold text-stone-900 outline-none focus:border-[#8C5828]"
+        >
+          <option value="IN">Uang Masuk</option>
+          <option value="OUT">Uang Keluar</option>
+        </select>
+
+        <input
+          v-model="draftCategory"
+          type="text"
+          placeholder="Kategori (mis. Belanja Bahan)"
+          class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
+        />
+
+        <input
+          v-model="draftChannel"
+          type="text"
+          placeholder="Kanal (QRIS / Tunai / Transfer)"
+          class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
+        />
+
+        <input
+          v-model.number="draftAmount"
+          type="number"
+          min="1"
+          step="1000"
+          placeholder="Nominal (IDR)"
+          class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs tabular-nums text-stone-900 outline-none focus:border-[#8C5828]"
+        />
+
+        <input
+          v-model="draftDescription"
+          type="text"
+          placeholder="Keterangan singkat"
+          class="h-10 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
+        />
+
+        <button
+          type="submit"
+          class="h-10 rounded-lg bg-[#1E1713] px-4 text-xs font-semibold text-white transition hover:bg-[#332720]"
+        >
+          Simpan Catatan
+        </button>
+      </div>
+    </form>
+
+    <!-- Filter & Tabel Buku Kas -->
+    <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs">
+            <button
+              type="button"
+              class="rounded-md px-3 py-1 font-medium transition"
+              :class="typeFilter === 'ALL' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-900'"
+              @click="typeFilter = 'ALL'"
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              class="rounded-md px-3 py-1 font-medium transition"
+              :class="typeFilter === 'IN' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-stone-500 hover:text-emerald-800'"
+              @click="typeFilter = 'IN'"
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              class="rounded-md px-3 py-1 font-medium transition"
+              :class="typeFilter === 'OUT' ? 'bg-white text-rose-800 shadow-2xs' : 'text-stone-500 hover:text-rose-800'"
+              @click="typeFilter = 'OUT'"
+            >
+              Keluar
+            </button>
+          </div>
+
+          <select
+            v-model="channelFilter"
+            class="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-stone-700 outline-none focus:border-[#8C5828]"
+          >
+            <option v-for="ch in channels" :key="ch" :value="ch">
+              {{ ch === 'ALL' ? 'Semua Kanal' : ch }}
+            </option>
+          </select>
+        </div>
+
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Cari kategori, ID, atau keterangan..."
+          class="h-8 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 text-xs text-stone-800 outline-none focus:border-[#8C5828] sm:w-64"
+        />
+      </div>
+
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
+              <th class="py-2.5 pr-3 font-semibold">ID</th>
+              <th class="py-2.5 pr-3 font-semibold">Waktu</th>
+              <th class="py-2.5 pr-3 font-semibold">Kategori</th>
+              <th class="py-2.5 pr-3 font-semibold">Keterangan</th>
+              <th class="py-2.5 pr-3 font-semibold">Kanal</th>
+              <th class="py-2.5 pr-3 font-semibold">Petugas</th>
+              <th class="py-2.5 text-right font-semibold">Nominal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <tr v-for="item in filteredEntries" :key="item.id" class="text-stone-700">
+              <td class="py-2.5 pr-3 font-mono text-stone-500">{{ item.id }}</td>
+              <td class="py-2.5 pr-3 font-mono tabular-nums text-stone-500">{{ item.date }} {{ item.time }}</td>
+              <td class="py-2.5 pr-3 font-medium text-stone-900">{{ item.category }}</td>
+              <td class="py-2.5 pr-3">{{ item.description }}</td>
+              <td class="py-2.5 pr-3 text-stone-500">{{ item.channel }}</td>
+              <td class="py-2.5 pr-3 text-stone-500">{{ item.actor || '-' }}</td>
+              <td
+                class="py-2.5 text-right font-semibold tabular-nums"
+                :class="item.type === 'IN' ? 'text-emerald-700' : 'text-rose-700'"
+              >
+                {{ item.type === 'IN' ? '+' : '-' }}{{ formatIdr(item.amount) }}
+              </td>
+            </tr>
+            <tr v-if="filteredEntries.length === 0">
+              <td colspan="7" class="py-8 text-center text-stone-400">
+                Tidak ada data pembukuan yang sesuai dengan filter.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 </template>
