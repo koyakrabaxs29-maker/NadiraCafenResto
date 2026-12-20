@@ -15,6 +15,8 @@ import DevDiagnosticsView from './components/views/DevDiagnosticsView.vue'
 import RefundActionPanel from './components/refunds/RefundActionPanel.vue'
 import RefundConfirmModal from './components/refunds/RefundConfirmModal.vue'
 import TablesFloorView from './components/views/TablesFloorView.vue'
+import MenuCatalogView from './components/views/MenuCatalogView.vue'
+import { selectWaiterTable } from './services/waiterTableSession'
 import StationQueueView from './components/views/StationQueueView.vue'
 import { getFallbackOpsSnapshot, submitRefundIdempotent } from './services/nadiraApi'
 import type {
@@ -352,6 +354,12 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
       </div>
     </div>
 
+        <MenuCatalogView
+      v-else-if="section === 'menu-catalog'"
+      :active-role="role"
+      @back-to-tables="section = 'tables-floor'"
+      @order-submitted="handleCatalogOrderSubmitted"
+    />
     <TablesFloorView
       v-else-if="section === 'tables-floor' && role !== 'CHEF' && role !== 'BARISTA'"
       :tables="tables"
