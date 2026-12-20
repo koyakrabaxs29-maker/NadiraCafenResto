@@ -65,7 +65,9 @@
                          "timeRequired":  "Jam kedatangan wajib diisi.",
                          "bookedSuffix":  "(Terbooking)",
                          "tablePrefix":  "Meja",
-                         "emptyStatus":  "Belum ada data reservasi untuk status ini."
+                         "emptyStatus":  "Belum ada data reservasi untuk status ini.",
+                         "colGuestShort":  "Pemesan",
+                         "colGuestsShort":  "Tamu"
                      },
     "common":  {
                    "language":  "Bahasa"

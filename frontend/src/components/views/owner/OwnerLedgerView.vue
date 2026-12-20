@@ -121,7 +121,7 @@ function submitEntry(): void {
     type: draftType.value,
     category: draftCategory.value.trim() || (draftType.value === 'IN' ? 'Kas Masuk' : 'Kas Keluar'),
     channel: draftChannel.value.trim() || 'Tunai',
-    description: draftDescription.value.trim() || 't('ledger.defaultManualNote')',
+    description: draftDescription.value.trim() || t('ledger.defaultManualNote'),
     amount,
     actor: props.role || 'OWNER',
   }
