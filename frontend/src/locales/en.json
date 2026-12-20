@@ -1,42 +1,60 @@
 {
-  "brand": {
-    "eyebrowRole": "Nadira Cafe & Resto · {role}",
-    "waitressDesk": "Nadira Cafe & Resto · Waitress Desk"
-  },
-  "nav": {
-    "ownerOverview": "Owner Overview",
-    "ownerLedger": "Ledger",
-    "ownerMenu": "Menu Management",
-    "ownerStaff": "Staff Management",
-    "ownerRefundAudit": "Refund Audit",
-    "reservations": "Reservations",
-    "tablesFloor": "Floor Plan",
-    "barQueue": "Barista Queue",
-    "kitchenQueue": "Chef Queue",
-    "posRefund": "POS & Refund",
-    "ledgerShift": "Shift Ledger",
-    "devDiagnostics": "Diagnostics & RBAC",
-    "opsThresholds": "Ops Thresholds"
-  },
-  "reservations": {
-    "title": "Table Reservations & Pre-Order",
-    "newTitle": "Create New Reservation",
-    "zoneHint": "Auto zone:",
-    "preOrderEstimate": "Pre-Order Estimate:",
-    "tableLabel": "Table",
-    "customerLabel": "Guest Name",
-    "guestLabel": "Guests",
-    "arrivalLabel": "Arrival Time",
-    "preOrderOptional": "Pre-Order Menu Items (Optional)",
-    "preOrderEmptyHint": "Leave empty if ordering on site",
-    "notesPlaceholder": "Optional notes (e.g. high chair / nut allergy)",
-    "saveBtn": "Save Reservation",
-    "listTitle": "Scheduled Reservations",
-    "listSubtitle": "Manage guest arrivals, Waitress zones, and table pre-orders.",
-    "checkIn": "Check-In",
-    "cancel": "Cancel"
-  },
-  "common": {
-    "language": "Language"
-  }
+    "brand":  {
+                  "eyebrowRole":  "Nadira Cafe \u0026 Resto · {role}",
+                  "waitressDesk":  "Nadira Cafe \u0026 Resto · Waitress Desk"
+              },
+    "nav":  {
+                "ownerOverview":  "Owner Overview",
+                "ownerLedger":  "Ledger",
+                "ownerMenu":  "Menu Management",
+                "ownerStaff":  "Staff Management",
+                "ownerRefundAudit":  "Refund Audit",
+                "reservations":  "Reservations",
+                "tablesFloor":  "Floor Plan",
+                "barQueue":  "Barista Queue",
+                "kitchenQueue":  "Chef Queue",
+                "posRefund":  "POS \u0026 Refund",
+                "ledgerShift":  "Shift Ledger",
+                "devDiagnostics":  "Diagnostics \u0026 RBAC",
+                "opsThresholds":  "Ops Thresholds"
+            },
+    "reservations":  {
+                         "title":  "Table Reservations \u0026 Pre-Order",
+                         "newTitle":  "Create New Reservation",
+                         "zoneHint":  "Auto zone:",
+                         "preOrderEstimate":  "Pre-Order Estimate:",
+                         "tableLabel":  "Table",
+                         "customerLabel":  "Guest Name",
+                         "guestLabel":  "Guests",
+                         "arrivalLabel":  "Arrival Time",
+                         "preOrderOptional":  "Pre-Order Menu Items (Optional)",
+                         "preOrderEmptyHint":  "Leave empty if ordering on site",
+                         "notesPlaceholder":  "Optional notes (e.g. high chair / nut allergy)",
+                         "saveBtn":  "Save Reservation",
+                         "listTitle":  "Scheduled Reservations",
+                         "listSubtitle":  "Manage guest arrivals, Waitress zones, and table pre-orders.",
+                         "checkIn":  "Check-In",
+                         "cancel":  "Cancel"
+                     },
+    "common":  {
+                   "language":  "Language"
+               },
+    "shell":  {
+                  "menu":  "Menu",
+                  "close":  "Close",
+                  "accountPrefix":  "Account",
+                  "languageAria":  "Language switcher"
+              },
+    "overview":  {
+                     "title":  "Owner Overview",
+                     "subtitle":  "Monitor sales performance, cash flow, and daily operations."
+                 },
+    "ledger":  {
+                   "titleOwner":  "Financial Report \u0026 Cash Ledger",
+                   "titleCashier":  "Shift Ledger Reconciliation",
+                   "exportCsv":  "Export CSV",
+                   "cashIn":  "Cash In",
+                   "cashOut":  "Cash Out",
+                   "netBalance":  "Net Balance"
+               }
 }

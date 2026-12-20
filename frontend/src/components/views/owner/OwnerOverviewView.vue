@@ -1,5 +1,7 @@
-<!-- [Oultra29] Ringkasan Owner - Editorial Cashflow & Operations -->
+<!-- [Oultra29] {{ t('overview.title') }} - Editorial Cashflow & Operations -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, ref } from 'vue'
 import type { AppViewId } from '../../../config/roleNav'
 

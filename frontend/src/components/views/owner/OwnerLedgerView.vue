@@ -1,5 +1,7 @@
 <!-- [Oultra29] Laporan Keuangan & Pembukuan Kas - Editorial View -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { computed, ref } from 'vue'
 
 export interface LedgerEntryItem {
@@ -178,7 +180,7 @@ function exportCsv(): void {
           class="self-start rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25 sm:self-center"
           @click="exportCsv"
         >
-          Ekspor CSV
+          {{ t('ledger.exportCsv') }}
         </button>
       </div>
     </div>
@@ -186,19 +188,19 @@ function exportCsv(): void {
     <!-- KPI Ringkasan -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Total Uang Masuk</p>
+        <p class="text-xs font-medium text-stone-500">Total {{ t('ledger.cashIn') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-800">{{ formatIdr(totalIn) }}</p>
         <p class="mt-2 text-xs text-stone-500">Akumulasi POS &amp; kas masuk</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Total Uang Keluar</p>
+        <p class="text-xs font-medium text-stone-500">Total {{ t('ledger.cashOut') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-800">{{ formatIdr(totalOut) }}</p>
         <p class="mt-2 text-xs text-stone-500">Bahan, operasional &amp; refund</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
-        <p class="text-xs font-medium text-stone-500">Saldo Bersih</p>
+        <p class="text-xs font-medium text-stone-500">{{ t('ledger.netBalance') }}</p>
         <p
           class="mt-2 text-2xl font-semibold tabular-nums"
           :class="netBalance >= 0 ? 'text-stone-900' : 'text-rose-800'"
@@ -231,8 +233,8 @@ function exportCsv(): void {
           v-model="draftType"
           class="h-10 rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-semibold text-stone-900 outline-none focus:border-[#8C5828]"
         >
-          <option value="IN">Uang Masuk</option>
-          <option value="OUT">Uang Keluar</option>
+          <option value="IN">{{ t('ledger.cashIn') }}</option>
+          <option value="OUT">{{ t('ledger.cashOut') }}</option>
         </select>
 
         <input

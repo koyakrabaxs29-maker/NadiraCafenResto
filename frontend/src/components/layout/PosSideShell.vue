@@ -32,7 +32,7 @@ const emit = defineEmits<{
   'update:activeSection': [section: NavSectionId]
   'openQuickRefund': []
 }>()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 function onLocaleChange(event: Event): void {
   const val = (event.target as HTMLSelectElement).value as SupportedLocale
   setAppLocale(val)
