@@ -594,7 +594,7 @@ function handleResetSeed(): void {
               <span class="tabular-nums">{{ formatRp(row.price * row.qty) }}</span>
             </div>
             <p v-if="row.selectedAddons?.length" class="text-[11px] text-slate-500">
-              + {{ row.selectedAddons.map((a: { name: string }) => a.name).join(', ') }}
+              + {{ formatAddonNames(row.selectedAddons) }}
             </p>
             <div class="mt-1.5 flex items-center gap-2">
               <button
