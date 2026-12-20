@@ -285,16 +285,9 @@ function handleResetSeed(): void {
             </h2>
             <div class="h-[2px] w-14 rounded-full bg-[#C9A26B]/80"></div>
           </div>
-          <p class="text-sm text-[#D8CBB8]">
-            {{
-              isOwner
-                ? (locale === 'en'
-                    ? 'Manage items, prices, stock, and add-ons synced directly with Waiter.'
-                    : 'Kelola menu, harga, stok, dan add-on yang langsung tersinkron ke akun Waiter.')
-                : `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}`
-            }}
-          </p>
-        </div>
+          <p v-if="!isOwner" class="text-sm text-[#D8CBB8]">
+            {{ `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}` }}
+          </p></div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <button
