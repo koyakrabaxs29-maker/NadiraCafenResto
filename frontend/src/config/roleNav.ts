@@ -8,6 +8,7 @@ export type AppViewId =
   | 'owner-menu'
   | 'owner-staff'
   | 'owner-refund-audit'
+  | 'reservations'
   | 'pos-refund'
   | 'tables-floor'
   | 'bar-queue'
@@ -57,6 +58,7 @@ export const ROLE_NAV: Record<RoleCode, RoleMeta> = {
     isOperationalShift: true,
     defaultView: 'owner-overview',
     items: [
+      { id: 'reservations', label: 'Reservasi' },
       { id: 'owner-overview', label: 'Ringkasan Owner' },
       { id: 'owner-ledger', label: 'Pembukuan' },
       { id: 'owner-menu', label: 'Manajemen Menu' },
@@ -72,7 +74,8 @@ export const ROLE_NAV: Record<RoleCode, RoleMeta> = {
     label: 'Waiter',
     isOperationalShift: true,
     defaultView: 'tables-floor',
-    items: [{ id: 'tables-floor', label: 'Denah Meja' }],
+    items: [
+      { id: 'reservations', label: 'Reservasi' },{ id: 'tables-floor', label: 'Denah Meja' }],
   },
   barista: {
     code: 'barista',

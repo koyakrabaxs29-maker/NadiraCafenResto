@@ -5,6 +5,7 @@ import PosSideShell from './components/layout/PosSideShell.vue'
 import { ROLE_NAV, normalizeRole } from './config/roleNav'
 import OwnerOverviewView from './components/views/owner/OwnerOverviewView.vue'
 import OwnerLedgerView from './components/views/owner/OwnerLedgerView.vue'
+import ReservationView from './components/views/reservations/ReservationView.vue'
 import OwnerMenuManagerView from './components/views/owner/OwnerMenuManagerView.vue'
 import OwnerStaffShiftView from './components/views/owner/OwnerStaffShiftView.vue'
 import OwnerRefundAuditView from './components/views/owner/OwnerRefundAuditView.vue'
@@ -390,6 +391,10 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
       v-else-if="(section === 'owner-ledger' || section === 'owner-refund-audit') && (role === 'OWNER' || role === 'CASHIER')"
       :role="role"
     />
+      <ReservationView
+        v-else-if="section === 'reservations' && (role === 'WAITER' || role === 'OWNER')"
+        :role="role"
+      />
 
     <OwnerMenuManagerView
       v-else-if="section === 'owner-menu' && role === 'OWNER'"
