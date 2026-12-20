@@ -236,7 +236,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
             class="h-10 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-semibold text-stone-900 outline-none focus:border-[#8C5828]"
           >
             <option v-for="t in tableOptions" :key="t" :value="t">
-              Meja {{ t }} {{ bookedTables.has(t) ? '(Terbooking)' : '({{ t('reservations.availableSuffix').replace(/[()]/g, '') }})' }}
+              {{ t('reservations.tablePrefix') }} {{ t }} {{ bookedTables.has(t) ? t('reservations.bookedSuffix') : t('reservations.availableSuffix') }}
             </option>
           </select>
         </div>
