@@ -97,16 +97,23 @@ export function addItemToTable(
       (row.selectedAddons ?? []).map((a) => a.id).sort().join('+') === addonKey
   )
   const next = existing
-    ? current.map((row) => (row.sku === item.sku ? { ...row, qty: row.qty + 1 } : row))
+    ? current.map((row) => {
+        const rowKey = (row.selectedAddons ?? []).map((a) => a.id).sort().join('+')
+        return row.sku === item.sku && rowKey === addonKey ? { ...row, qty: row.qty + 1 } : row
+      })
     : [...current, { ...item, qty: 1 }]
   ordersByTable.value = { ...ordersByTable.value, [tableId]: next }
   persist()
 }
 
-export function updateTableItemQty(tableId: string, sku: string, delta: number): void {
+export function updateTableItemQty(tableId: string, sku: string, delta: number, addonKey?: string): void {
   const current = ordersByTable.value[tableId] ?? []
+  const targetIdx = addonKey !== undefined
+    ? current.findIndex((row) => row.sku === sku && (row.selectedAddons ?? []).map((a) => a.id).sort().join('+') === addonKey)
+    : current.findIndex((row) => row.sku === sku)
+  if (targetIdx === -1) return
   const next = current
-    .map((row) => (row.sku === sku ? { ...row, qty: row.qty + delta } : row))
+    .map((row, idx) => (idx === targetIdx ? { ...row, qty: row.qty + delta } : row))
     .filter((row) => row.qty > 0)
   ordersByTable.value = { ...ordersByTable.value, [tableId]: next }
   persist()
