@@ -190,13 +190,13 @@ function exportCsv(): void {
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
         <p class="text-xs font-medium text-stone-500">{{ t('ledger.cashIn') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-800">{{ formatIdr(totalIn) }}</p>
-        <p class="mt-2 text-xs text-stone-500">Akumulasi POS &amp; kas masuk</p>
+        <p class="mt-2 text-xs text-stone-500">{{ t('ledger.cashInHint') }}</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
         <p class="text-xs font-medium text-stone-500">{{ t('ledger.cashOut') }}</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-rose-800">{{ formatIdr(totalOut) }}</p>
-        <p class="mt-2 text-xs text-stone-500">Bahan, operasional &amp; refund</p>
+        <p class="mt-2 text-xs text-stone-500">{{ t('ledger.cashOutHint') }}</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
@@ -207,7 +207,7 @@ function exportCsv(): void {
         >
           {{ netBalance >= 0 ? '+' : '' }}{{ formatIdr(netBalance) }}
         </p>
-        <p class="mt-2 text-xs text-stone-500">Selisih masuk dikurangi keluar</p>
+        <p class="mt-2 text-xs text-stone-500">{{ t('ledger.netHint') }}</p>
       </div>
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
@@ -312,7 +312,7 @@ function exportCsv(): void {
             class="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-stone-700 outline-none focus:border-[#8C5828]"
           >
             <option v-for="ch in channels" :key="ch" :value="ch">
-              {{ ch === 'ALL' ? 'Semua Kanal' : ch }}
+              {{ ch === 'ALL' ? '{{ t('ledger.allChannels') }}' : ch }}
             </option>
           </select>
         </div>
@@ -320,7 +320,7 @@ function exportCsv(): void {
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="Cari kategori, ID, atau keterangan..."
+          :placeholder="t('ledger.searchPlaceholder')"
           class="h-8 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 text-xs text-stone-800 outline-none focus:border-[#8C5828] sm:w-64"
         />
       </div>

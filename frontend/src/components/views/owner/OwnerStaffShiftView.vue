@@ -1,5 +1,7 @@
-<!-- [Oultra29] Manajemen Staf & Shift Owner -->
+<!-- [Oultra29] {{ t('staffView.title') }} Owner -->
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 defineProps<{
   role: string
 }>()
@@ -20,9 +22,9 @@ defineProps<{
       </div>
     </div>
     <div class="text-xs uppercase tracking-wider text-stone-500">Role: {{ role }}</div>
-    <h2 class="text-lg font-semibold text-stone-900">Manajemen Staf & Shift</h2>
+    <h2 class="text-lg font-semibold text-stone-900">{{ t('staffView.title') }}</h2>
     <p class="text-sm text-stone-600">
-      Atur penugasan Waiter (blok meja), Barista, Chef, dan Cashier per shift (akun Developer tidak masuk daftar shift).
+      {{ t('staffView.subtitle') }}
     </p>
   </section>
 </template>

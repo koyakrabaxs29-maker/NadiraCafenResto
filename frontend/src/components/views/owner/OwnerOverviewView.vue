@@ -127,7 +127,7 @@ function formatNumber(value: number): string {
 
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
         <div>
-          <p class="text-xs font-medium text-stone-500">Backend &amp; Rekonsiliasi</p>
+          <p class="text-xs font-medium text-stone-500">{{ t('overview.backendReconciliation') }}</p>
           <p class="mt-2 text-lg font-semibold text-stone-900">
             {{ isApiHealthy ? t('overview.connected') : t('overview.fallbackMode') }}
           </p>
@@ -182,7 +182,7 @@ function formatNumber(value: number): string {
             :class="flowFilter === 'ALL' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'"
             @click="flowFilter = 'ALL'"
           >
-            Semua
+            {{ t('overview.filterAll') }}
           </button>
           <button
             type="button"
@@ -190,7 +190,7 @@ function formatNumber(value: number): string {
             :class="flowFilter === 'IN' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-stone-500 hover:text-stone-800'"
             @click="flowFilter = 'IN'"
           >
-            Masuk
+            {{ t('overview.filterIn') }}
           </button>
           <button
             type="button"
@@ -198,7 +198,7 @@ function formatNumber(value: number): string {
             :class="flowFilter === 'OUT' ? 'bg-white text-rose-800 shadow-2xs' : 'text-stone-500 hover:text-stone-800'"
             @click="flowFilter = 'OUT'"
           >
-            Keluar
+            {{ t('overview.filterOut') }}
           </button>
         </div>
       </div>
@@ -263,7 +263,7 @@ function formatNumber(value: number): string {
           <span class="text-xs text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-stone-700">→</span>
         </div>
         <p class="mt-1.5 text-xs text-stone-500">
-          Pantau pembagian shift Waiter, Kasir, Kitchen, dan Bar.
+          {{ t('overview.staffCardDesc') }}
         </p>
       </button>
     </div>

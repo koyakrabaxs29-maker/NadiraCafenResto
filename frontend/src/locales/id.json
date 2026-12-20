@@ -36,7 +36,6 @@
                          "listTitle":  "Daftar Reservasi Terjadwal",
                          "listSubtitle":  "Kelola status kedatangan tamu, zona Waitress, dan pre-order meja.",
                          "checkIn":  "Check-In",
-                         "cancel":  "Batal",
                          "tableLabel":  "Reservasi Meja",
                          "guestName":  "Nama Pemesan",
                          "guestCount":  "Jumlah Tamu",
@@ -45,7 +44,10 @@
                          "notesPlaceholder":  "Catatan tambahan (opsional, mis. kursi bayi / alergi kacang)",
                          "confirmed":  "Dikonfirmasi",
                          "waiting":  "Menunggu",
-                         "none":  "Tidak ada"
+                         "none":  "Tidak ada",
+                         "allStatuses":  "Semua Status",
+                         "optionalOrderHint":  "Kosongkan bila tamu pesan di tempat",
+                         "cancel":  "Batal"
                      },
     "common":  {
                    "language":  "Bahasa"
@@ -74,7 +76,17 @@
                      "bookkeeping":  "Pembukuan",
                      "refundAudit":  "Audit Refund",
                      "outRatio":  "Rasio keluar {pct}% dari uang masuk",
-                     "menuCardDesc":  "Kelola daftar menu Coffee, Resto, dan Pastry serta ketersediaan item."
+                     "menuCardDesc":  "Kelola daftar menu Coffee, Resto, dan Pastry serta ketersediaan item.",
+                     "activeOrdersHint":  "3 order aktif / terpantau",
+                     "refundIncluded":  "Termasuk refund {amount}",
+                     "backendReconciliation":  "Backend \u0026 Rekonsiliasi",
+                     "outOfInRatio":  "Keluar {out} / Masuk {in} ({pct}%)",
+                     "filterAll":  "Semua",
+                     "filterIn":  "Masuk",
+                     "filterOut":  "Keluar",
+                     "menuCardTitle":  "Katalog Menu",
+                     "staffCardTitle":  "Manajemen Staf \u0026 Shift",
+                     "staffCardDesc":  "Pantau pembagian shift Waiter, Kasir, Kitchen, dan Bar."
                  },
     "ledger":  {
                    "titleOwner":  "Laporan Keuangan \u0026 Buku Kas",
@@ -88,6 +100,19 @@
                    "manualSub":  "Tambahkan pemasukan tambahan atau pengeluaran operasional harian.",
                    "shortNotePlaceholder":  "Keterangan singkat",
                    "expenseRatio":  "Rasio Beban",
-                   "emptyFilter":  "Tidak ada data pembukuan yang sesuai dengan filter."
-               }
+                   "emptyFilter":  "Tidak ada data pembukuan yang sesuai dengan filter.",
+                   "cashInHint":  "Akumulasi POS \u0026 kas masuk",
+                   "cashOutHint":  "Bahan, operasional \u0026 refund",
+                   "netHint":  "Selisih masuk dikurangi keluar",
+                   "allChannels":  "Semua Kanal",
+                   "searchPlaceholder":  "Cari kategori, ID, atau keterangan..."
+               },
+    "menuView":  {
+                     "title":  "Manajemen Menu \u0026 Stok",
+                     "subtitle":  "Kelola kategori (Coffee, Resto, Pastry), harga jual, ketersediaan stok, dan status aktif menu."
+                 },
+    "staffView":  {
+                      "title":  "Manajemen Staf \u0026 Shift",
+                      "subtitle":  "Atur penugasan Waiter (blok meja), Barista, Chef, dan Cashier per shift (akun Developer tidak masuk daftar shift)."
+                  }
 }
