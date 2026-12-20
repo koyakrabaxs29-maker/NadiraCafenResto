@@ -10,6 +10,11 @@ const props = withDefaults(
     roleOptions?: StaffRole[]
     brandTitle?: string
     brandSubtitle?: string
+    apiHealthy?: boolean
+    backupAgeLabel?: string
+    overallLevel?: string
+    seedCount?: number
+    closeoutStatus?: string
   }>(),
   {
     roleOptions: () => ['OWNER', 'WAITER', 'BARISTA', 'CHEF', 'CASHIER', 'DEVELOPER'],
@@ -21,6 +26,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:activeRole': [role: StaffRole]
   'update:activeSection': [section: NavSectionId]
+  'openQuickRefund': []
 }>()
 
 const drawerOpen = ref(false)
