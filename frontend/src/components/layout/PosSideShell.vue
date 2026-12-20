@@ -153,7 +153,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
         <button
           type="button"
-          class="inline-flex shrink-0 items-center gap-2.5 bg-transparent text-left text-base font-extrabold tracking-tight text-white whitespace-nowrap"
+          class="inline-flex min-w-0 items-center gap-2.5 bg-transparent text-left text-sm sm:text-base font-extrabold tracking-tight text-white truncate"
           @click="choose(visibleNavItems[0]?.id ?? 'owner-overview')"
         >
           <svg class="h-6 w-6 shrink-0 text-[#E5C9A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M3 20h15"/></svg>
@@ -178,7 +178,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
         </nav>
       </div>
 
-      <div class="flex shrink-0 items-center gap-3">
+      <div class="hidden shrink-0 items-center gap-3 sm:flex">
         <label class="sr-only" for="role-switcher">Pilih Akun Peran</label>
         <select
           id="role-switcher"
@@ -227,7 +227,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto px-5 py-4">
+                    <!-- [Oultra29] Kontrol ganti akun khusus mobile di dalam side navbar -->
+          <div class="border-b border-neutral-200 px-5 py-3.5 sm:hidden">
+            <label for="drawer-role-switcher" class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+              Akun Operasional
+            </label>
+            <select
+              id="drawer-role-switcher"
+              :value="props.activeRole"
+              class="h-10 w-full rounded-md border border-neutral-300 bg-neutral-50 px-3 text-sm font-semibold text-[#141414] outline-none focus:border-[#C99A6B]"
+              @change="onRoleChange"
+            >
+              <option v-for="r in props.roleOptions" :key="r" :value="r">
+                Akun: {{ typeof roleLabel === 'function' ? roleLabel(r) : r }}
+              </option>
+            </select>
+          </div>
+<div class="flex-1 overflow-y-auto px-5 py-4">
             <ul class="divide-y divide-neutral-100">
               <li v-for="item in visibleNavItems" :key="item.id">
                 <button
