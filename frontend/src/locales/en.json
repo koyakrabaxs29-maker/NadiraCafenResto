@@ -47,7 +47,19 @@
                          "none":  "None",
                          "allStatuses":  "All Statuses",
                          "optionalOrderHint":  "Leave empty if guests order on-site",
-                         "cancel":  "Cancel"
+                         "cancel":  "Cancel",
+                         "autoZonePrefix":  "Auto zone:",
+                         "estimatePrefix":  "Pre-Order Estimate:",
+                         "guestPlaceholder":  "e.g. Budi Santoso",
+                         "availableSuffix":  "(Available)",
+                         "scheduledHint":  "Manage guest arrivals, Waitress zones, and table pre-orders.",
+                         "guestUnit":  "guests",
+                         "colTable":  "TABLE",
+                         "colGuest":  "GUEST",
+                         "colGuests":  "PARTY",
+                         "colTime":  "TIME",
+                         "colPreOrder":  "PRE-ORDER",
+                         "colAction":  "ACTION"
                      },
     "common":  {
                    "language":  "Language"

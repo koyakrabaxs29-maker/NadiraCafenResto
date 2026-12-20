@@ -47,7 +47,19 @@
                          "none":  "Tidak ada",
                          "allStatuses":  "Semua Status",
                          "optionalOrderHint":  "Kosongkan bila tamu pesan di tempat",
-                         "cancel":  "Batal"
+                         "cancel":  "Batal",
+                         "autoZonePrefix":  "Zona otomatis:",
+                         "estimatePrefix":  "Estimasi Pre-Order:",
+                         "guestPlaceholder":  "Contoh: Budi Santoso",
+                         "availableSuffix":  "(Tersedia)",
+                         "scheduledHint":  "Kelola status kedatangan tamu, zona Waitress, dan pre-order meja.",
+                         "guestUnit":  "org",
+                         "colTable":  "MEJA",
+                         "colGuest":  "PEMESAN",
+                         "colGuests":  "TAMU",
+                         "colTime":  "JAM",
+                         "colPreOrder":  "PRE-ORDER",
+                         "colAction":  "AKSI"
                      },
     "common":  {
                    "language":  "Bahasa"

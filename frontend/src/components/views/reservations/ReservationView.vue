@@ -1,5 +1,6 @@
-<!-- [Oultra29] Menu Reservasi Meja - Terintegrasi Akun Waitress -->
+<!-- [Oultra29] Menu {{ t('reservations.tableLabel') }} - Terintegrasi Akun Waitress -->
 <script setup lang="ts">
+import { translateDomainLabel } from '../../../i18n/domainLabels'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -147,15 +148,15 @@ function createReservation(): void {
   formError.value = ''
   const name = customerName.value.trim()
   if (!name) {
-    formError.value = 'Nama pemesan wajib diisi.'
+    formError.value = '{{ t('reservations.guestName') }} wajib diisi.'
     return
   }
   if (!guestCount.value || guestCount.value < 1) {
-    formError.value = 'Jumlah tamu minimal 1 orang.'
+    formError.value = '{{ t('reservations.guestCount') }} minimal 1 orang.'
     return
   }
   if (!arrivalTime.value) {
-    formError.value = 'Jam kedatangan wajib diisi.'
+    formError.value = '{{ t('reservations.arrivalTime') }} wajib diisi.'
     return
   }
 
@@ -219,39 +220,39 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
         <div>
           <h3 class="text-sm font-semibold text-stone-900">{{ t('reservations.newTitle') }}</h3>
           <p class="text-xs text-stone-500">
-            Zona otomatis: <strong class="text-stone-800">{{ resolveWaiterZone(selectedTable) }}</strong>
+            {{ t('reservations.autoZonePrefix') }} <strong class="text-stone-800">{{ resolveWaiterZone(selectedTable) }}</strong>
           </p>
         </div>
         <span class="text-xs font-medium text-stone-500">
-          Estimasi Pre-Order: <strong class="tabular-nums text-stone-900">{{ formatIdr(preOrderSubtotal) }}</strong>
+          {{ t('reservations.estimatePrefix') }} <strong class="tabular-nums text-stone-900">{{ formatIdr(preOrderSubtotal) }}</strong>
         </span>
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-700">Reservasi Meja</label>
+          <label class="mb-1 block text-xs font-semibold text-stone-700">{{ t('reservations.tableLabel') }}</label>
           <select
             v-model="selectedTable"
             class="h-10 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-semibold text-stone-900 outline-none focus:border-[#8C5828]"
           >
             <option v-for="t in tableOptions" :key="t" :value="t">
-              Meja {{ t }} {{ bookedTables.has(t) ? '(Terbooking)' : '(Tersedia)' }}
+              Meja {{ t }} {{ bookedTables.has(t) ? '(Terbooking)' : '({{ t('reservations.availableSuffix').replace(/[()]/g, '') }})' }}
             </option>
           </select>
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-700">Nama Pemesan</label>
+          <label class="mb-1 block text-xs font-semibold text-stone-700">{{ t('reservations.guestName') }}</label>
           <input
             v-model="customerName"
             type="text"
-            placeholder="Contoh: Budi Santoso"
+            placeholder="{{ t('reservations.guestPlaceholder') }}"
             class="h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
           />
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-700">Jumlah Tamu</label>
+          <label class="mb-1 block text-xs font-semibold text-stone-700">{{ t('reservations.guestCount') }}</label>
           <input
             v-model.number="guestCount"
             type="number"
@@ -262,7 +263,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-stone-700">Jam Kedatangan</label>
+          <label class="mb-1 block text-xs font-semibold text-stone-700">{{ t('reservations.arrivalTime') }}</label>
           <input
             v-model="arrivalTime"
             type="time"
@@ -274,7 +275,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
       <!-- Daftar Menu Pre-Order (Opsional) -->
       <div class="space-y-2.5 rounded-xl border border-stone-200/80 bg-[#FAF7F4] p-4">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-stone-800">Daftar Menu yang Akan Dipesan (Opsional)</p>
+          <p class="text-xs font-semibold text-stone-800">{{ t('reservations.preOrderList') }}</p>
           <span class="text-[11px] text-stone-500">{{ t('reservations.optionalOrderHint') }}</span>
         </div>
 
@@ -317,7 +318,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
         <input
           v-model="notes"
           type="text"
-          placeholder="Catatan tambahan (opsional, mis. kursi bayi / alergi kacang)"
+          placeholder="{{ t('reservations.notesPlaceholder') }}"
           class="h-10 min-w-[240px] flex-1 rounded-lg border border-stone-300 bg-white px-3 text-xs text-stone-900 outline-none focus:border-[#8C5828]"
         />
         <button
@@ -336,7 +337,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
         <div>
           <h3 class="text-sm font-semibold text-stone-900">{{ t('reservations.listTitle') }}</h3>
-          <p class="text-xs text-stone-500">Kelola status kedatangan tamu, zona Waitress, dan pre-order meja.</p>
+          <p class="text-xs text-stone-500">{{ t('reservations.scheduledHint') }}</p>
         </div>
 
         <select
@@ -344,8 +345,8 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
           class="h-8 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-xs font-medium text-stone-800 outline-none"
         >
           <option value="ALL">{{ t('reservations.allStatuses') }}</option>
-          <option value="Menunggu">Menunggu</option>
-          <option value="Dikonfirmasi">Dikonfirmasi</option>
+          <option value="Menunggu">{{ translateDomainLabel('status', 'Menunggu', locale) }}</option>
+          <option value="Dikonfirmasi">{{ translateDomainLabel('status', 'Dikonfirmasi', locale) }}</option>
           <option value="Check-In">Check-In</option>
           <option value="Batal">{{ t('reservations.cancel') }}</option>
         </select>
@@ -372,7 +373,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
                 <p class="font-semibold text-stone-900">{{ row.customerName }}</p>
                 <p v-if="row.notes" class="text-[11px] text-stone-400">{{ row.notes }}</p>
               </td>
-              <td class="py-3 pr-3 tabular-nums">{{ row.guestCount }} org</td>
+              <td class="py-3 pr-3 tabular-nums">{{ row.guestCount  }} {{ t('reservations.guestUnit') }}</td>
               <td class="py-3 pr-3 font-mono tabular-nums">{{ row.arrivalTime }}</td>
               <td class="py-3 pr-3 text-stone-600">{{ row.assignedWaiter }}</td>
               <td class="py-3 pr-3">
@@ -384,7 +385,7 @@ function updateStatus(id: string, status: ReservationRecord['status']): void {
                     {{ formatIdr(orderTotal(row.preOrderItems)) }}
                   </p>
                 </template>
-                <span v-else class="text-stone-400">Tidak ada</span>
+                <span v-else class="text-stone-400">{{ t('reservations.none') }}</span>
               </td>
               <td class="py-3 pr-3">
                 <span class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-semibold text-stone-800">
