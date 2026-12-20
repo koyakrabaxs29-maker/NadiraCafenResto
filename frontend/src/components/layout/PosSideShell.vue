@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// [Oultra29] Path aset publik agar tidak gagal di-resolve saat file belum disalin
+const logoSrc = `${import.meta.env.BASE_URL}logo-nadira.png`
 // [Oultra29] Shell navigasi 6 peran dengan header tinggi & side navbar putih ala referensi
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { NavSectionId, StaffRole } from '../../types/nadira'
@@ -196,7 +198,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           class="inline-flex min-w-0 items-center gap-2.5 bg-transparent text-left text-sm sm:text-base font-extrabold tracking-tight text-white truncate"
           @click="choose(visibleNavItems[0]?.id ?? 'owner-overview')"
         >
-          <img src="/logo-nadira.png" alt="Nadira Cafe & Resto" class="h-11 w-auto max-w-[190px] object-contain brightness-0 invert" />
+          <img :src="logoSrc" @error="($event.target as HTMLImageElement).style.display = 'none'" alt="Nadira Cafe & Resto" class="h-11 w-auto max-w-[190px] object-contain brightness-0 invert" />
         </button>
 
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
@@ -259,7 +261,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
               <div class="flex min-w-0 items-center gap-2">
                 
-                  <img src="/logo-nadira.png" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
+                  <img :src="logoSrc" @error="($event.target as HTMLImageElement).style.display = 'none'" alt="Nadira Cafe & Resto" class="h-10 w-auto max-w-[185px] object-contain" />
                 </div>
             </div>
           </div>
