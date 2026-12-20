@@ -1,7 +1,7 @@
 <!-- [Oultra29] {{ t('overview.title') }} - Editorial Cashflow & Operations -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '@/i18n/domainFormatters'
+import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '../../../i18n/domainFormatters'
 const { t, locale } = useI18n()
 import { computed, ref } from 'vue'
 import type { AppViewId } from '../../../config/roleNav'
