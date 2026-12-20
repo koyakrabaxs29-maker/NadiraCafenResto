@@ -15,6 +15,7 @@ export interface TableDraftItem {
   price: number
   qty: number
   note?: string
+  selectedAddons?: Array<{ id: string; name: string; price: number }>
 }
 
 const STORAGE_KEY = 'nadira_waiter_table_orders_v1'
@@ -83,7 +84,12 @@ export function addItemToTable(
   item: Omit<TableDraftItem, 'qty'>
 ): void {
   const current = ordersByTable.value[tableId] ?? []
-  const existing = current.find((row) => row.sku === item.sku)
+    const addonKey = (item.selectedAddons ?? []).map((a) => a.id).sort().join('+')
+  const existing = current.find(
+    (row) =>
+      row.sku === item.sku &&
+      (row.selectedAddons ?? []).map((a) => a.id).sort().join('+') === addonKey
+  )
   const next = existing
     ? current.map((row) => (row.sku === item.sku ? { ...row, qty: row.qty + 1 } : row))
     : [...current, { ...item, qty: 1 }]
@@ -116,7 +122,7 @@ export function useWaiterTableSession() {
     activeTableItems.value.reduce((sum, row) => sum + row.qty, 0)
   )
   const activeTableSubtotal = computed(() =>
-    activeTableItems.value.reduce((sum, row) => sum + row.price * row.qty, 0)
+    activeTableItems.value.reduce((sum, row) => { const addonSum = (row.selectedAddons ?? []).reduce((a, x) => a + x.price, 0); return sum + (row.price + addonSum) * row.qty }, 0)
   )
 
   return {
