@@ -36,6 +36,17 @@ const emit = defineEmits<{
   (e: 'add-entry', entry: LedgerEntryItem): void
 }>()
 
+const normalizedRole = computed(() => (props.role || 'OWNER').toUpperCase())
+const isOwner = computed(() => normalizedRole.value === 'OWNER')
+const pageEyebrow = computed(() =>
+  isOwner.value ? 'Nadira Cafe & Resto · Owner' : 'Nadira Cafe & Resto · Shift Kasir'
+)
+const pageTitle = computed(() =>
+  isOwner.value ? 'Laporan Keuangan & Buku Kas' : 'Rekonsiliasi Ledger Shift'
+)
+const canExportCsv = computed(() => isOwner.value)
+const canManualEntry = computed(() => isOwner.value || normalizedRole.value === 'CASHIER')
+
 const localEntries = ref<LedgerEntryItem[]>([])
 const typeFilter = ref<'ALL' | 'IN' | 'OUT'>('ALL')
 const channelFilter = ref<string>('ALL')
@@ -153,19 +164,15 @@ function exportCsv(): void {
       <div class="relative flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1.5">
           <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
-            Nadira Cafe &amp; Resto · {{ role }}
+            {{ pageEyebrow }}
           </p>
           <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-            Laporan Keuangan &amp; Buku Kas
+            {{ pageTitle }}
           </h2>
           <div class="h-[2px] w-16 rounded-full bg-[#C99A6B]" />
         </div>
 
-        <button
-          type="button"
-          class="rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25"
-          @click="exportCsv"
-        >
+        <button v-if="canExportCsv" type="button" class="rounded-lg border border-[#C99A6B]/50 bg-[#C99A6B]/15 px-3.5 py-2 text-xs font-semibold text-[#F4E3CE] transition hover:bg-[#C99A6B]/25" @click="exportCsv">
           Ekspor CSV
         </button>
       </div>
@@ -206,10 +213,7 @@ function exportCsv(): void {
     </div>
 
     <!-- Form Catat Kas Cepat -->
-    <form
-      class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs"
-      @submit.prevent="submitEntry"
-    >
+    <form v-if="canManualEntry" class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs" @submit.prevent="submitEntry">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-stone-900">Catat Mutasi Kas Manual</h3>
