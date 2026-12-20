@@ -2,6 +2,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import PosSideShell from './components/layout/PosSideShell.vue'
+import { ROLE_NAV, normalizeRole } from './config/roleNav'
+import OwnerOverviewView from './components/views/owner/OwnerOverviewView.vue'
+import OwnerLedgerView from './components/views/owner/OwnerLedgerView.vue'
+import OwnerMenuManagerView from './components/views/owner/OwnerMenuManagerView.vue'
+import OwnerStaffShiftView from './components/views/owner/OwnerStaffShiftView.vue'
+import OwnerRefundAuditView from './components/views/owner/OwnerRefundAuditView.vue'
+import DevDiagnosticsView from './components/views/DevDiagnosticsView.vue'
 import RefundActionPanel from './components/refunds/RefundActionPanel.vue'
 import RefundConfirmModal from './components/refunds/RefundConfirmModal.vue'
 import TablesFloorView from './components/views/TablesFloorView.vue'
@@ -101,12 +108,12 @@ const taxPreview = computed(() => {
 })
 
 watch(role, (nextRole) => {
-  if (nextRole === 'KITCHEN') {
+  if (nextRole === 'CHEF') {
     section.value = 'kitchen-queue'
-  } else if (nextRole === 'BAR') {
+  } else if (nextRole === 'BARISTA') {
     section.value = 'bar-queue'
   } else if (nextRole === 'WAITER' && section.value === 'pos-refund') {
-    section.value = 'tables-30'
+    section.value = 'tables-floor'
   }
 })
 
@@ -121,7 +128,7 @@ function cycleTableState(tableId: string): void {
 }
 
 function handleSelectTable(tbl: CafeTable): void {
-  if (role.value === 'KITCHEN' || role.value === 'BAR') return
+  if (role.value === 'CHEF' || role.value === 'BARISTA') return
   if (tbl.activeOrderId) {
     selectedOrderId.value = tbl.activeOrderId
     section.value = 'pos-refund'
@@ -214,6 +221,15 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
   else if (mode === 'conflict') outcome.value = { status: 'error', httpStatus: 409, message: 'Lock IN_PROGRESS aktif.' }
   else outcome.value = { status: 'error', httpStatus: 404, message: 'Order tidak ditemukan.' }
 }
+
+// [Oultra29] Alihkan section otomatis saat peran aktif berubah
+watch(role, (nextRole) => {
+  const normalized = normalizeRole(nextRole.toLowerCase())
+  const meta = ROLE_NAV[normalized]
+  if (meta) {
+    section.value = meta.defaultView as typeof section.value
+  }
+})
 </script>
 
 <template>
@@ -240,16 +256,16 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
         </span>
       </div>
       <button
-        v-if="role !== 'KITCHEN' && role !== 'BAR'"
+        v-if="role !== 'CHEF' && role !== 'BARISTA'"
         type="button"
         class="rounded-md bg-[#EFE7DE] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#241914] hover:bg-[#E4D8CA]"
-        @click="section = 'tables-30'"
+        @click="section = 'tables-floor'"
       >
         Lihat 30 Meja + Extra
       </button>
     </section>
 
-    <div v-if="section === 'pos-refund' && (role === 'OWNER' || role === 'KASIR' || role === 'WAITER')" class="space-y-3">
+    <div v-if="section === 'pos-refund' && (role === 'OWNER' || role === 'CASHIER' || role === 'WAITER')" class="space-y-3">
       <div class="grid gap-3 xl:grid-cols-12">
         <section class="flex flex-col overflow-hidden rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] shadow-sm xl:col-span-5">
           <div class="flex items-center justify-between border-b border-[#E7DDD2] bg-[#EFE7DE] px-3.5 py-2.5">
@@ -346,7 +362,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
             :order="selectedOrder"
             :outcome="outcome"
             @request-confirm="onRequestConfirm"
-            @inspect-ledger="section = 'tables-30'"
+            @inspect-ledger="section = 'tables-floor'"
           />
 
           <section class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] px-3.5 py-2.5 text-xs shadow-sm">
@@ -363,7 +379,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
     </div>
 
     <TablesFloorView
-      v-else-if="section === 'tables-30' && role !== 'KITCHEN' && role !== 'BAR'"
+      v-else-if="section === 'tables-floor' && role !== 'CHEF' && role !== 'BARISTA'"
       :tables="tables"
       :active-role="role"
       @select-table="handleSelectTable"
@@ -376,7 +392,7 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
     />
 
     <StationQueueView
-      v-else-if="section === 'kitchen-queue' && role !== 'BAR'"
+      v-else-if="section === 'kitchen-queue' && role !== 'BARISTA'"
       station="KITCHEN"
       :tickets="tickets"
       :active-role="role"
@@ -384,12 +400,52 @@ function applySimulation(mode: 'fresh' | 'replay' | 'conflict' | 'not-found'): v
     />
 
     <StationQueueView
-      v-else
+      v-else-if="section === 'bar-queue' && role !== 'CHEF' && role !== 'DEVELOPER'"
       station="BAR"
       :tickets="tickets"
       :active-role="role"
       @advance-ticket="advanceTicket"
     />
+    <!-- [Oultra29] Workspace khusus Owner & Developer -->
+    <OwnerOverviewView
+      v-if="section === 'owner-overview' && role === 'OWNER'"
+      :role="role"
+      :order-count="orders.length"
+      :api-status-label="ops.apiHealthy ? 'API OK' : 'API OFFLINE'"
+      @navigate="(target) => { section = target as typeof section.value }"
+    />
+
+    <OwnerLedgerView
+      v-else-if="section === 'owner-ledger' && (role === 'OWNER' || role === 'CASHIER')"
+      :role="role"
+    />
+
+    <OwnerMenuManagerView
+      v-else-if="section === 'owner-menu' && role === 'OWNER'"
+      :role="role"
+    />
+
+    <OwnerStaffShiftView
+      v-else-if="section === 'owner-staff' && role === 'OWNER'"
+      :role="role"
+    />
+
+    <OwnerRefundAuditView
+      v-else-if="section === 'owner-refund-audit' && (role === 'OWNER' || role === 'DEVELOPER')"
+      :role="role"
+    />
+
+    <DevDiagnosticsView
+      v-else-if="section === 'dev-diagnostics' && role === 'DEVELOPER'"
+      :role="role"
+      auth-mode="dev-switcher"
+    />
+    <!-- [Oultra29] Fallback view -->
+    <div v-else class="rounded-xl border border-[#DFD4C8] bg-white p-5 text-sm text-[#4A3528]">
+      Tampilan tidak tersedia untuk peran <strong>{{ role }}</strong> pada bagian <code>{{ section }}</code>.
+    </div>
+
+
 
     <RefundConfirmModal
       :open="confirmOpen"

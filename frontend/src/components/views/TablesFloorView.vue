@@ -18,7 +18,7 @@ const emit = defineEmits<{
   (e: 'adjust-extra-seats', tableId: string, delta: number): void
 }>()
 
-const zoneFilter = ref<'ALL' | 'Indoor' | 'Bar' | 'Terrace' | 'Extra'>('ALL')
+const zoneFilter = ref<'ALL' | 'Indoor' | 'BARISTA' | 'Terrace' | 'Extra'>('ALL')
 const stateFilter = ref<'ALL' | TableState>('ALL')
 const mergeMode = ref<boolean>(false)
 const selectedIds = ref<string[]>([])
@@ -152,7 +152,7 @@ function badgeClass(state: TableState): string {
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap gap-1">
         <button
-          v-for="z in (['ALL', 'Indoor', 'Bar', 'Terrace', 'Extra'] as const)"
+          v-for="z in (['ALL', 'Indoor', 'BARISTA', 'Terrace', 'Extra'] as const)"
           :key="z"
           type="button"
           class="rounded-md px-2.5 py-1 font-semibold"

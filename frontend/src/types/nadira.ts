@@ -1,16 +1,19 @@
+export type ThresholdLevel = 'OK' | 'WARN' | 'CRIT'
 // [Oultra29] Kontrak tipe frontend Nadira Cafe & Resto (akun KITCHEN & BAR terpisah)
 export type NavSectionId =
+  | 'owner-overview'
+  | 'owner-ledger'
+  | 'owner-menu'
+  | 'owner-staff'
+  | 'owner-refund-audit'
   | 'pos-refund'
-  | 'tables-30'
-  | 'kitchen-queue'
+  | 'tables-floor'
   | 'bar-queue'
-  | 'ledger-seed'
-  | 'backup-closeout'
+  | 'kitchen-queue'
+  | 'dev-diagnostics'
   | 'ops-thresholds'
 
-export type RefundOutcomeStatus = 'idle' | 'in-progress' | 'fresh' | 'replay' | 'error'
-export type ThresholdLevel = 'OK' | 'WARN' | 'CRIT'
-export type StaffRole = 'OWNER' | 'KASIR' | 'WAITER' | 'KITCHEN' | 'BAR'
+export type StaffRole = 'OWNER' | 'WAITER' | 'BARISTA' | 'CHEF' | 'CASHIER' | 'DEVELOPER'
 export type TableState = 'AVAILABLE' | 'OCCUPIED' | 'BILL_REQUESTED' | 'REFUND_HOLD'
 export type KitchenTicketStatus = 'QUEUED' | 'PREPARING' | 'READY'
 export type StationType = 'KITCHEN' | 'BAR'
@@ -56,6 +59,8 @@ export interface RefundSubmitPayload {
   refundReason?: string
   role?: string
 }
+
+export type RefundOutcomeStatus = 'idle' | 'in-progress' | 'fresh' | 'replay' | 'error'
 
 export interface RefundOutcomeResult {
   status: Exclude<RefundOutcomeStatus, 'idle' | 'in-progress'>

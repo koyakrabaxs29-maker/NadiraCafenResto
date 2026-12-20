@@ -1,4 +1,4 @@
-<!-- PosSideShell.vue — Burger Drawer dengan akun Kitchen dan Bar terpisah -->
+<!-- PosSideShell.vue — Burger Drawer dengan akun CHEF dan BARISTA terpisah -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { NavSectionId, StaffRole, ThresholdLevel } from '../../types/nadira'
@@ -35,31 +35,41 @@ const drawerOpen = ref<boolean>(false)
 const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = {
   OWNER: {
     label: 'Owner',
-    allowed: ['pos-refund', 'tables-30', 'kitchen-queue', 'bar-queue'],
+    allowed: ['pos-refund', 'tables-floor', 'kitchen-queue', 'bar-queue'],
   },
-  KASIR: {
-    label: 'Kasir',
-    allowed: ['pos-refund', 'tables-30', 'kitchen-queue', 'bar-queue'],
+  CASHIER: {
+    label: 'CASHIER',
+    allowed: ['pos-refund', 'tables-floor', 'kitchen-queue', 'bar-queue'],
   },
   WAITER: {
     label: 'Waiter',
-    allowed: ['tables-30', 'pos-refund', 'kitchen-queue', 'bar-queue'],
+    allowed: ['tables-floor', 'pos-refund', 'kitchen-queue', 'bar-queue'],
   },
-  KITCHEN: {
-    label: 'Dapur (Kitchen)',
+  CHEF: {
+    label: 'Dapur (CHEF)',
     allowed: ['kitchen-queue'],
   },
-  BAR: {
-    label: 'Bar',
+  BARISTA: {
+    label: 'BARISTA',
     allowed: ['bar-queue'],
   },
+    DEVELOPER: {
+      label: 'Developer (Break-Glass)',
+      allowed: ['dev-diagnostics', 'ops-thresholds', 'owner-refund-audit'],
+    },
 }
 
 const allNavItems = computed(() => [
-  { id: 'pos-refund' as const, label: 'Kasir & Refund', hint: 'Struk, katalog, lock & replay', badge: 'LIVE' },
-  { id: 'tables-30' as const, label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
-  { id: 'kitchen-queue' as const, label: 'Antrean Dapur', hint: 'Akun Kitchen · area masak', badge: 'KIT' },
-  { id: 'bar-queue' as const, label: 'Antrean Bar', hint: 'Akun Bar · area kopi & racik', badge: 'BAR' },
+  { id: 'owner-overview', label: 'Ringkasan Owner' },
+  { id: 'owner-ledger', label: 'Pembukuan' },
+  { id: 'owner-menu', label: 'Manajemen Menu' },
+  { id: 'owner-staff', label: 'Manajemen Staf' },
+  { id: 'owner-refund-audit', label: 'Audit Refund' },
+  { id: 'dev-diagnostics', label: 'Diagnostik & RBAC' },
+  { id: 'pos-refund' as const, label: 'CASHIER & Refund', hint: 'Struk, katalog, lock & replay', badge: 'LIVE' },
+  { id: 'tables-floor' as const, label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
+  { id: 'kitchen-queue' as const, label: 'Antrean Dapur', hint: 'Akun CHEF · area masak', badge: 'KIT' },
+  { id: 'bar-queue' as const, label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BARISTA' },
 ])
 
 const visibleNavItems = computed(() => {
@@ -129,10 +139,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           @change="emit('update:activeRole', ($event.target as HTMLSelectElement).value as StaffRole)"
         >
           <option value="OWNER">Akun: Owner</option>
-          <option value="KASIR">Akun: Kasir</option>
+          <option value="CASHIER">Akun: CASHIER</option>
           <option value="WAITER">Akun: Waiter</option>
-          <option value="KITCHEN">Akun: Kitchen (Dapur)</option>
-          <option value="BAR">Akun: Bar</option>
+          <option value="CHEF">Akun: CHEF (Dapur)</option>
+          <option value="BARISTA">Akun: BARISTA</option>
         </select>
 
         <span class="hidden rounded-full bg-emerald-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-700/60 sm:inline">
@@ -142,7 +152,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
           {{ backupAgeLabel }}
         </span>
         <button
-          v-if="activeRole === 'OWNER' || activeRole === 'KASIR'"
+          v-if="activeRole === 'OWNER' || activeRole === 'CASHIER'"
           type="button"
           class="rounded-md bg-[#9A6B43] px-2.5 py-1 text-xs font-semibold text-[#FFF9F3] hover:bg-[#825835]"
           @click="emit('open-quick-refund')"
