@@ -35,7 +35,7 @@ const drawerOpen = ref<boolean>(false)
 const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = {
   OWNER: {
     label: 'Owner',
-    allowed: ['pos-refund', 'tables-floor', 'kitchen-queue', 'bar-queue'],
+    allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff', 'owner-refund-audit', 'pos-refund', 'tables-floor', 'bar-queue', 'kitchen-queue'],
   },
   CASHIER: {
     label: 'CASHIER',
@@ -61,7 +61,7 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
   { id: 'owner-overview', label: 'Ringkasan Owner' },
-  { id: 'owner-ledger', label: 'Pembukuan' },
+  { id: 'owner-ledger', label: 'Rekap & Pengeluaran' },
   { id: 'owner-menu', label: 'Manajemen Menu' },
   { id: 'owner-staff', label: 'Manajemen Staf' },
   { id: 'owner-refund-audit', label: 'Audit Refund' },
@@ -72,9 +72,25 @@ const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: str
   { id: 'bar-queue' as const, label: 'Antrean BARISTA', hint: 'Akun BARISTA · area kopi & racik', badge: 'BARISTA' },
 ])
 
-const visibleNavItems = computed(() => {
+
+// [Oultra29] Daftar tab khusus workspace Owner
+const ownerNavItems: Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }> = [
+  { id: 'owner-overview', label: 'Ringkasan Owner' },
+  { id: 'owner-ledger', label: 'Rekap & Pengeluaran' },
+  { id: 'owner-menu', label: 'Katalog Menu' },
+  { id: 'owner-staff', label: 'Manajemen Staf' },
+  { id: 'owner-refund-audit', label: 'Audit Refund' },
+]
+const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => {
   const allowed = roleMeta[props.activeRole].allowed
-  return allNavItems.value.filter((item) => allowed.includes(item.id))
+  const base = allNavItems.value.filter((item) => allowed.includes(item.id))
+  const merged = props.activeRole === 'OWNER' ? [...ownerNavItems, ...base] : base
+  const seen = new Set<NavSectionId>()
+  return merged.filter((item) => {
+    if (seen.has(item.id)) return false
+    seen.add(item.id)
+    return true
+  })
 })
 
 function choose(id: NavSectionId): void {
