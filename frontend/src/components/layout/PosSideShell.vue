@@ -36,11 +36,11 @@ const drawerOpen = ref(false)
 const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = {
   OWNER: {
     label: 'Owner',
-    allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff'],
+    allowed: ['owner-overview', 'owner-ledger', 'owner-menu', 'owner-staff', 'reservations'],
   },
   WAITER: {
     label: 'Waiter',
-    allowed: ['tables-floor', 'pos-refund'],
+    allowed: ['tables-floor', 'pos-refund', 'reservations'],
   },
   BARISTA: {
     label: 'Barista',
@@ -61,6 +61,7 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
 }
 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
+  { id: 'reservations', label: 'Reservasi', hint: 'Meja & Pre-Order' },
   { id: 'owner-overview', label: 'Home', hint: 'Ringkasan harian, mingguan, bulanan & tahunan' },
   { id: 'owner-ledger', label: 'Laporan Keuangan', hint: 'Pembukuan, filter periode & audit refund' },
   { id: 'owner-menu', label: 'Katalog Menu', hint: 'Kelola makanan, minuman, harga & stok' },
