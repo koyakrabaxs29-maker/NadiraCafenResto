@@ -8,6 +8,12 @@ export interface WaiterActiveTable {
   mergedIds?: string[]
 }
 
+export interface TableDraftAddon {
+  id: string
+  name: string
+  price: number
+}
+
 export interface TableDraftItem {
   sku: string
   name: string
@@ -142,34 +148,23 @@ export function useWaiterTableSession() {
   }
 }
 // [Oultra29] Alias kompatibilitas sesi meja aktif untuk MenuCatalogView.vue
-export interface TableDraftAddon {
-  id: string
-  name: string
-  price: number
-}
-
-export interface TableDraftItem {
-  sku: string
-  name: string
-  price: number
-  qty: number
-  station?: string
-  note?: string
-  selectedAddons?: TableDraftAddon[]
+const _sessionBundle = useWaiterTableSession() as unknown as {
+  activeTable?: { value?: { id?: string; tableId?: string; label?: string } }
+  ordersByTable?: { value?: Record<string, TableDraftItem[]> }
 }
 
 export const activeTableId = computed<string>(() => {
-  const s = (waiterTableSession as unknown as { value?: { id?: string; tableId?: string } }).value
-  return String(s?.id ?? s?.tableId ?? 'TBL-01')
+  const tbl = _sessionBundle.activeTable?.value
+  return String(tbl?.id ?? tbl?.tableId ?? 'TBL-01')
 })
 
 export const activeTableLabel = computed<string>(() => {
-  const s = (waiterTableSession as unknown as { value?: { label?: string; id?: string } }).value
-  return String(s?.label ?? s?.id ?? activeTableId.value)
+  const tbl = _sessionBundle.activeTable?.value
+  return String(tbl?.label ?? tbl?.id ?? activeTableId.value)
 })
 
 export const activeTableItems = computed<TableDraftItem[]>(() => {
-  const map = (ordersByTable as unknown as { value?: Record<string, TableDraftItem[]> }).value ?? {}
+  const map = _sessionBundle.ordersByTable?.value ?? {}
   return map[activeTableId.value] ?? []
 })
 
@@ -182,9 +177,17 @@ export const activeTableSubtotal = computed<number>(() =>
 
 export function addItemToActiveTable(
   tableId: string,
-  item: Omit<TableDraftItem, 'qty'> & { qty?: number }
+  item: Omit<TableDraftItem, 'qty' | 'station'> & { qty?: number; station?: 'Bar' | 'Kitchen' | 'Pastry' | string }
 ): void {
-  addItemToTable(tableId, { ...item, qty: item.qty ?? 1 } as never)
+  const station = (item.station ?? 'Bar') as 'Bar' | 'Kitchen' | 'Pastry'
+  addItemToTable(tableId, {
+    sku: item.sku,
+    name: item.name,
+    price: item.price,
+    station,
+    note: item.note,
+    selectedAddons: item.selectedAddons,
+  } as never)
 }
 
 export function updateActiveTableItemQty(tableId: string, sku: string, nextQty: number): void {
