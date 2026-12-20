@@ -63,6 +63,7 @@ export const ROLE_NAV: Record<RoleCode, RoleMeta> = {
       { id: 'owner-ledger', label: 'Pembukuan' },
       { id: 'owner-menu', label: 'Manajemen Menu' },
       { id: 'owner-staff', label: 'Manajemen Staf' },
+      { id: 'reservations', label: 'Reservasi' },
       { id: 'owner-refund-audit', label: 'Audit Refund' },
       { id: 'tables-floor', label: 'Denah Meja' },
       { id: 'bar-queue', label: 'Antrean Barista' },

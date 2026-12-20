@@ -61,11 +61,11 @@ const roleMeta: Record<StaffRole, { label: string; allowed: NavSectionId[] }> = 
 }
 
 const allNavItems = computed<Array<{ id: NavSectionId; label: string; hint?: string; badge?: string }>>(() => [
-  { id: 'reservations', label: 'Reservasi', hint: 'Meja & Pre-Order' },
+  
   { id: 'owner-overview', label: 'Home', hint: 'Ringkasan harian, mingguan, bulanan & tahunan' },
   { id: 'owner-ledger', label: 'Laporan Keuangan', hint: 'Pembukuan, filter periode & audit refund' },
   { id: 'owner-menu', label: 'Katalog Menu', hint: 'Kelola makanan, minuman, harga & stok' },
-  { id: 'owner-staff', label: 'Manajemen Staf', hint: 'Absensi, akun staf & kontrol shift' },
+  { id: 'owner-staff', label: 'Manajemen Staf', hint: 'Absensi, akun staf & kontrol shift' }, { id: 'reservations', label: 'Reservasi', hint: 'Meja & Pre-Order' },
   { id: 'pos-refund', label: 'CASHIER & Refund', hint: 'Kasir, struk & refund', badge: 'LIVE' },
   { id: 'tables-floor', label: 'Denah 30 Meja', hint: 'T-01 s.d. T-30, gabung & extra', badge: '30+' },
   { id: 'kitchen-queue', label: 'Antrean Dapur', hint: 'Akun CHEF · area masak', badge: 'KIT' },
@@ -101,7 +101,7 @@ const visibleNavItems = computed<Array<{ id: NavSectionId; label: string; hint?:
       { id: 'owner-overview', label: 'Home' },
       { id: 'owner-ledger', label: 'Laporan Keuangan' },
       { id: 'owner-menu', label: 'Katalog Menu' },
-      { id: 'owner-staff', label: 'Manajemen Staf' },
+      { id: 'owner-staff', label: 'Manajemen Staf' }, { id: 'reservations', label: 'Reservasi', hint: 'Meja & Pre-Order' },
     ]
   }
   return allNavItems.value.slice(0, 1)
