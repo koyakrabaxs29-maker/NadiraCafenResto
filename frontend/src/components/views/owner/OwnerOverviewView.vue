@@ -1,5 +1,16 @@
 <!-- [Oultra29] {{ t('overview.title') }} - Editorial Cashflow & Operations -->
 <script setup lang="ts">
+// [Oultra29] Restored required Vue, navigation, and POS dispatch imports
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import type { AppViewId } from '../../../config/roleNav'
+import {
+  posNotifications,
+  dispatchPosNotification,
+  acknowledgePosNotification,
+  clearAcknowledgedNotifications,
+  type PosStation,
+} from '../../../services/posDispatchStore'
+
 import { useI18n } from 'vue-i18n'
 import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '../../../i18n/domainFormatters'
 const { t, locale } = useI18n()
