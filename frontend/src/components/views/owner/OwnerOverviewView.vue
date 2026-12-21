@@ -3,36 +3,6 @@
 import { useI18n } from 'vue-i18n'
 import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '../../../i18n/domainFormatters'
 const { t, locale } = useI18n()
-
-      param($m)
-      $inner = $m.Groups[1].Value.Trim()
-      "import { $inner, onMounted, onUnmounted } from 'vue'"
-    
-import type { AppViewId } from '../../../config/roleNav'
-import {
-  posNotifications,
-  dispatchPosNotification,
-  acknowledgePosNotification,
-  clearAcknowledgedNotifications,
-  type PosStation,
-} from '../../../services/posDispatchStore'
-
-type OrderCondition = 'NOT_STARTED' | 'LATE_DELIVERY' | 'WRONG_TABLE' | 'NO_WAITER_ORDER'
-type OrderItemKind = 'FOOD' | 'DRINK' | 'GUEST'
-
-interface OwnerOrderControlRow {
-  id: string
-  code: string
-  tableLabel: string
-  summary: string
-  kind: OrderItemKind
-  station: PosStation
-  elapsedMinutes: number
-  slaMinutes: number
-  condition: OrderCondition
-  slaEscalated: boolean
-}
-
 const queueFilter = ref<'ALL' | OrderCondition>('ALL')
 const stationFilter = ref<'ALL' | PosStation>('ALL')
 const customAlertNote = ref('')
