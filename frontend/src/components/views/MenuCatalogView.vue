@@ -481,6 +481,30 @@ function handleResetSeed(): void {
               : (locale === 'en' ? 'Create Menu' : 'Simpan Menu Baru')
           }}
         </button>
+          <button
+            v-if="!isOwner"
+            type="button"
+            class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
+            @click="emit('back-to-tables')"
+          >
+            {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
+          </button>
+          <button
+            v-if="isOwner"
+            type="button"
+            class="rounded-xl bg-[#EAB308] px-4 py-2 text-sm font-semibold text-[#1E140B] transition hover:bg-[#FACC15]"
+            @click="startCreateMenu"
+          >
+            {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
+          </button>
+          <button
+            v-if="isOwner"
+            type="button"
+            class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
+            @click="handleResetSeed"
+          >
+            {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
+          </button>
       </div>
     </form>
 
@@ -690,52 +714,6 @@ function handleResetSeed(): void {
           {{ locale === 'en' ? 'Send Order to Station' : 'Kirim Pesanan ke Station' }}
         </button>
       </aside>
-    </div>
-  
-    <!-- [Oultra29] Banner Bawah Katalog Menu -->
-    <div class="relative overflow-hidden rounded-2xl border border-[#2C221B] bg-gradient-to-r from-[#14100D] via-[#1E1713] to-[#2B2019] px-6 py-5 text-white shadow-sm">
-      <div class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C99A6B]/15 blur-2xl" />
-      <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-col gap-1">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
-            {{ isOwner ? 'AKSI KATALOG OWNER' : 'NAVIGASI MEJA WAITER' }}
-          </p>
-          <p class="text-sm text-[#EFE6D8]">
-            {{
-              isOwner
-                ? (locale === 'en' ? 'Add new menu items or restore initial seed catalog.' : 'Tambah menu baru atau kembalikan katalog ke data awal.')
-                : (locale === 'en' ? 'Return to the floor map to switch active tables.' : 'Kembali ke denah lantai untuk mengganti meja aktif.')
-            }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-if="!isOwner"
-            type="button"
-            class="rounded-xl border border-[#5B4634] bg-[#2D2016]/85 px-4 py-2 text-sm font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
-            @click="emit('back-to-tables')"
-          >
-            {{ locale === 'en' ? 'Back to Floor' : 'Kembali ke Denah' }}
-          </button>
-          <button
-            v-if="isOwner"
-            type="button"
-            class="rounded-xl bg-[#EAB308] px-4 py-2 text-sm font-semibold text-[#1E140B] transition hover:bg-[#FACC15]"
-            @click="startCreateMenu"
-          >
-            {{ locale === 'en' ? '+ New Menu' : '+ Tambah Menu' }}
-          </button>
-          <button
-            v-if="isOwner"
-            type="button"
-            class="rounded-xl border border-[#5B4634] bg-[#2D2016]/85 px-4 py-2 text-sm font-medium text-[#EFE6D8] transition hover:border-[#8C6D4F] hover:bg-[#3A291C]"
-            @click="handleResetSeed"
-          >
-            {{ locale === 'en' ? 'Reset Seed' : 'Reset Awal' }}
-          </button>
-        </div>
-      </div>
     </div>
 </section>
 </template>
