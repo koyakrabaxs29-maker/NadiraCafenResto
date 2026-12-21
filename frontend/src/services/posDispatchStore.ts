@@ -8,7 +8,7 @@ export interface PosNotification {
   orderCode: string
   tableLabel: string
   station: PosStation
-  reason: 'SLOW_PREP' | 'UNACCEPTED' | 'NO_WAITER_ORDER'
+  reason: 'NOT_STARTED' | 'LATE_DELIVERY' | 'WRONG_TABLE' | 'NO_WAITER_ORDER'
   message: string
   createdAt: string
   acknowledged: boolean
@@ -41,7 +41,7 @@ export const dispatchPosNotification = (payload: {
   orderCode: string
   tableLabel: string
   station: PosStation
-  reason: 'SLOW_PREP' | 'UNACCEPTED' | 'NO_WAITER_ORDER'
+  reason: 'NOT_STARTED' | 'LATE_DELIVERY' | 'WRONG_TABLE' | 'NO_WAITER_ORDER'
   message: string
 }): PosNotification => {
   const entry: PosNotification = {

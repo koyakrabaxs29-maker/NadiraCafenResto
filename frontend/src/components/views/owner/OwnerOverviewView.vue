@@ -13,7 +13,7 @@ import {
   type PosStation,
 } from '../../../services/posDispatchStore'
 
-type OrderCondition = 'SLOW_PREP' | 'UNACCEPTED' | 'NO_WAITER_ORDER'
+type OrderCondition = 'NOT_STARTED' | 'LATE_DELIVERY' | 'WRONG_TABLE' | 'NO_WAITER_ORDER'
 
 interface OwnerOrderControlRow {
   id: string
@@ -38,25 +38,25 @@ const ownerOrderControls = ref<OwnerOrderControlRow[]>([
     tableLabel: 'Meja T-04',
     summary: 'Nasi Goreng Kecombrang x2, Pasta Aglio x1',
     station: 'KITCHEN',
-    elapsedMinutes: 22,
-    slaMinutes: 15,
-    condition: 'SLOW_PREP',
+    elapsedMinutes: 12,
+    slaMinutes: 5,
+    condition: 'NOT_STARTED',
   },
   {
     id: 'CTL-02',
     code: 'ORD-207',
     tableLabel: 'Meja T-11',
-    summary: 'Kopi Susu Gula Aren x3, Matcha Latte x1',
-    station: 'BAR',
-    elapsedMinutes: 8,
+    summary: 'Kopi Susu Gula Aren x3, Matcha Latte x1 (siap saji)',
+    station: 'WAITER',
+    elapsedMinutes: 14,
     slaMinutes: 5,
-    condition: 'UNACCEPTED',
+    condition: 'LATE_DELIVERY',
   },
   {
     id: 'CTL-03',
     code: 'GUEST-T19',
     tableLabel: 'Meja T-19',
-    summary: 'Tamu duduk 14 menit · belum ada draft waiter',
+    summary: 'Tamu duduk 14 menit · pesanan belum diambil waiter',
     station: 'WAITER',
     elapsedMinutes: 14,
     slaMinutes: 5,
@@ -65,19 +65,20 @@ const ownerOrderControls = ref<OwnerOrderControlRow[]>([
   {
     id: 'CTL-04',
     code: 'ORD-209',
-    tableLabel: 'Meja T-02',
-    summary: 'Verifikasi split bill & QRIS tertunda',
-    station: 'CASHIER',
-    elapsedMinutes: 11,
+    tableLabel: 'Meja T-02 -> T-08',
+    summary: 'Butter Croissant x2, V60 House Blend x1 tertukar meja',
+    station: 'BAR',
+    elapsedMinutes: 9,
     slaMinutes: 5,
-    condition: 'UNACCEPTED',
+    condition: 'WRONG_TABLE',
   },
 ])
 
 const orderQueueStats = computed(() => ({
   all: ownerOrderControls.value.length,
-  slow: ownerOrderControls.value.filter((r) => r.condition === 'SLOW_PREP').length,
-  unaccepted: ownerOrderControls.value.filter((r) => r.condition === 'UNACCEPTED').length,
+  notStarted: ownerOrderControls.value.filter((r) => r.condition === 'NOT_STARTED').length,
+  lateDelivery: ownerOrderControls.value.filter((r) => r.condition === 'LATE_DELIVERY').length,
+  wrongTable: ownerOrderControls.value.filter((r) => r.condition === 'WRONG_TABLE').length,
   noWaiterOrder: ownerOrderControls.value.filter((r) => r.condition === 'NO_WAITER_ORDER').length,
 }))
 
@@ -90,25 +91,29 @@ const filteredOrderControls = computed(() =>
 )
 
 const queueTabLabel = (tab: 'ALL' | OrderCondition) => {
-  if (tab === 'ALL') return locale.value === 'en' ? 'All Orders' : 'Semua Pesanan'
-  if (tab === 'SLOW_PREP') return locale.value === 'en' ? 'Slow Prep' : 'Lambat Dibuat'
-  if (tab === 'UNACCEPTED') return locale.value === 'en' ? 'Unaccepted' : 'Belum Diterima'
-  return locale.value === 'en' ? 'No Waiter Order' : 'Belum Dibuat Waiter'
+  if (tab === 'ALL') return locale.value === 'en' ? 'All Orders' : 'Semua'
+  if (tab === 'NOT_STARTED') return locale.value === 'en' ? 'Not Started' : 'Belum Dibuat'
+  if (tab === 'LATE_DELIVERY') return locale.value === 'en' ? 'Late Delivery' : 'Lambat Diantar'
+  if (tab === 'WRONG_TABLE') return locale.value === 'en' ? 'Wrong Table' : 'Salah Meja'
+  return locale.value === 'en' ? 'No Waiter Order' : 'Belum Diambil Waiter'
 }
 
 const conditionLabel = (cond: OrderCondition) => {
-  if (cond === 'SLOW_PREP') return locale.value === 'en' ? 'Slow Prep' : 'Lambat Dibuat'
-  if (cond === 'UNACCEPTED') return locale.value === 'en' ? 'Unaccepted' : 'Belum Diterima'
-  return locale.value === 'en' ? 'Awaiting Waiter' : 'Belum Diinput Waiter'
+  if (cond === 'NOT_STARTED') return locale.value === 'en' ? 'Not Started' : 'Belum Dibuat'
+  if (cond === 'LATE_DELIVERY') return locale.value === 'en' ? 'Late Delivery' : 'Lambat Diantar'
+  if (cond === 'WRONG_TABLE') return locale.value === 'en' ? 'Wrong Table' : 'Salah Meja'
+  return locale.value === 'en' ? 'Awaiting Waiter' : 'Belum Diambil Waiter'
 }
 
 const notifyStation = (row: OwnerOrderControlRow) => {
   const defaultMsg =
     row.condition === 'NO_WAITER_ORDER'
-      ? 'Segera input pesanan tamu yang sudah duduk.'
-      : row.condition === 'UNACCEPTED'
-        ? 'Segera terima tiket pesanan agar antrean jalan.'
-        : 'Segerakan pembuatan pesanan yang melewati SLA.'
+      ? 'Segera ambil dan input pesanan makanan/minuman tamu yang sudah duduk.'
+      : row.condition === 'LATE_DELIVERY'
+        ? 'Pesanan sudah jadi, segera antar ke meja tamu.'
+        : row.condition === 'WRONG_TABLE'
+          ? 'Cek ulang nomor meja dan perbaiki pengantaran pesanan.'
+          : 'Segera mulai buat pesanan makanan/minuman yang masuk.'
   const note = customAlertNote.value.trim() || defaultMsg
   dispatchPosNotification({
     orderCode: row.code,
@@ -125,9 +130,9 @@ const notifyStation = (row: OwnerOrderControlRow) => {
 }
 
 const markAccepted = (id: string) => {
-  ownerOrderControls.value = ownerOrderControls.value.map((row) =>
-    row.id === id ? { ...row, condition: 'SLOW_PREP' } : row
-  )
+  ownerOrderControls.value = ownerOrderControls.value.filter((row) => row.id !== id)
+  dispatchFeedback.value =
+    locale.value === 'en' ? 'Order issue resolved and removed from queue.' : 'Kendala pesanan ditandai selesai dan dihapus dari antrean.'
 }
 
 export interface CashflowSummaryItem {
@@ -413,6 +418,7 @@ function formatNumber(value: number): string {
           <span class="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
             {{ locale === 'en' ? 'No Order' : 'Belum Input' }} {{ orderQueueStats.noWaiterOrder }}
           </span>
+          <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">{{ locale === 'en' ? 'Wrong Table' : 'Salah Meja' }} {{ orderQueueStats.wrongTable }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
