@@ -405,10 +405,10 @@ function formatNumber(value: number): string {
             {{ orderQueueStats.all }}
           </span>
           <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-            {{ locale === 'en' ? 'Slow' : 'Lambat' }} {{ orderQueueStats.slow }}
+            {{ locale === 'en' ? 'Slow' : 'Lambat' }} {{ orderQueueStats.notStarted }}
           </span>
           <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
-            {{ locale === 'en' ? 'Unaccepted' : 'Pending' }} {{ orderQueueStats.unaccepted }}
+            {{ locale === 'en' ? 'Unaccepted' : 'Pending' }} {{ orderQueueStats.lateDelivery }}
           </span>
           <span class="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
             {{ locale === 'en' ? 'No Order' : 'Belum Input' }} {{ orderQueueStats.noWaiterOrder }}
@@ -417,7 +417,7 @@ function formatNumber(value: number): string {
 
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
           <button
-            v-for="tab in (['ALL', 'SLOW_PREP', 'UNACCEPTED', 'NO_WAITER_ORDER'] as const)"
+            v-for="tab in (['ALL', 'NOT_STARTED', 'LATE_DELIVERY', 'WRONG_TABLE', 'NO_WAITER_ORDER'] as const)"
             :key="tab"
             type="button"
             class="rounded-lg border px-2.5 py-1 text-[11px] font-medium transition"
@@ -480,11 +480,7 @@ function formatNumber(value: number): string {
                 <span
                   class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                   :class="
-                    row.condition === 'SLOW_PREP'
-                      ? 'bg-amber-50 text-amber-800'
-                      : row.condition === 'UNACCEPTED'
-                        ? 'bg-rose-50 text-rose-700'
-                        : 'bg-sky-50 text-sky-800'
+                    row.condition === 'NOT_STARTED' ? 'bg-amber-50 text-amber-800' : row.condition === 'LATE_DELIVERY' ? 'bg-orange-50 text-orange-800' : row.condition === 'WRONG_TABLE' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-800'
                   "
                 >
                   {{ conditionLabel(row.condition) }}
@@ -500,7 +496,7 @@ function formatNumber(value: number): string {
                     {{ locale === 'en' ? 'Expedite' : 'Segerakan' }}
                   </button>
                   <button
-                    v-if="row.condition === 'UNACCEPTED'"
+                    v-if="row.condition === 'WRONG_TABLE' || row.condition === 'LATE_DELIVERY'"
                     type="button"
                     class="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 transition hover:bg-emerald-100"
                     @click="markAccepted(row.id)"
