@@ -215,195 +215,6 @@ function formatNumber(value: number): string {
       </div>
     </div>
 
-    <!-- [Oultra29] Kontrol Pesanan & Eskalasi Pos (Khusus OWNER) -->
-    <div v-if="String(role).toUpperCase() === 'OWNER'" class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs space-y-4">
-      <div class="flex flex-col gap-3 border-b border-stone-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C6239]">
-            Live Order Control · Oultra29
-          </p>
-          <h3 class="text-lg font-semibold text-stone-900">
-            {{ locale === 'en' ? 'Order Monitoring & Station Escalation' : 'Kontrol Pesanan & Notifikasi Pos' }}
-          </h3>
-          <p class="text-xs text-stone-500">
-            {{
-              locale === 'en'
-                ? 'Track slow prep orders, unaccepted tickets, and seated guests awaiting waiter input.'
-                : 'Pantau pesanan lambat dibuat, tiket belum diterima pos, dan tamu yang pesanannya belum dibuat waiter.'
-            }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="rounded-full bg-stone-100 px-3 py-1 font-medium text-stone-700">
-            {{ locale === 'en' ? 'All' : 'Semua' }}: {{ orderQueueStats.all }}
-          </span>
-          <span class="rounded-full bg-amber-50 px-3 py-1 font-semibold text-amber-800">
-            {{ locale === 'en' ? 'Slow Prep' : 'Lambat' }}: {{ orderQueueStats.slow }}
-          </span>
-          <span class="rounded-full bg-rose-50 px-3 py-1 font-semibold text-rose-700">
-            {{ locale === 'en' ? 'Unaccepted' : 'Belum Diterima' }}: {{ orderQueueStats.unaccepted }}
-          </span>
-          <span class="rounded-full bg-sky-50 px-3 py-1 font-semibold text-sky-800">
-            {{ locale === 'en' ? 'No Waiter Order' : 'Belum Diinput' }}: {{ orderQueueStats.noWaiterOrder }}
-          </span>
-        </div>
-      </div>
-
-      <!-- Filter Status & Pos -->
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-wrap gap-1.5 text-xs">
-          <button
-            v-for="tab in (['ALL', 'SLOW_PREP', 'UNACCEPTED', 'NO_WAITER_ORDER'] as const)"
-            :key="tab"
-            type="button"
-            class="rounded-lg border px-3 py-1.5 font-medium transition"
-            :class="queueFilter === tab ? 'border-[#1E1713] bg-[#1E1713] text-white' : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'"
-            @click="queueFilter = tab"
-          >
-            {{ queueTabLabel(tab) }}
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <select
-            v-model="stationFilter"
-            class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800"
-          >
-            <option value="ALL">{{ locale === 'en' ? 'All Stations' : 'Semua Pos' }}</option>
-            <option value="WAITER">WAITER</option>
-            <option value="KITCHEN">KITCHEN</option>
-            <option value="BAR">BAR</option>
-            <option value="CASHIER">CASHIER</option>
-          </select>
-          <input
-            v-model="customAlertNote"
-            type="text"
-            :placeholder="locale === 'en' ? 'Optional urgent note...' : 'Catatan darurat (opsional)...'"
-            class="w-48 rounded-xl border border-stone-300 px-3 py-1.5 text-xs text-stone-800 sm:w-56"
-          />
-        </div>
-      </div>
-
-      <p v-if="dispatchFeedback" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
-        {{ dispatchFeedback }}
-      </p>
-
-      <!-- Tabel Kontrol Pesanan -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead>
-            <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-stone-400">
-              <th class="py-2 pr-3 font-semibold">{{ locale === 'en' ? 'Ticket / Table' : 'Kode / Meja' }}</th>
-              <th class="py-2 pr-3 font-semibold">{{ locale === 'en' ? 'Items' : 'Ringkasan' }}</th>
-              <th class="py-2 pr-3 font-semibold">{{ locale === 'en' ? 'Station' : 'Pos Tujuan' }}</th>
-              <th class="py-2 pr-3 font-semibold">{{ locale === 'en' ? 'Elapsed' : 'Durasi' }}</th>
-              <th class="py-2 pr-3 font-semibold">{{ locale === 'en' ? 'Condition' : 'Kondisi' }}</th>
-              <th class="py-2 text-right font-semibold">{{ locale === 'en' ? 'Notify Pos' : 'Aksi Pos' }}</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-stone-100">
-            <tr v-for="row in filteredOrderControls" :key="row.id">
-              <td class="py-3 pr-3">
-                <div class="font-mono text-xs font-semibold text-stone-900">{{ row.code }}</div>
-                <div class="text-xs text-stone-500">{{ row.tableLabel }}</div>
-              </td>
-              <td class="py-3 pr-3 text-xs text-stone-700">{{ row.summary }}</td>
-              <td class="py-3 pr-3">
-                <span class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-stone-800">
-                  {{ row.station }}
-                </span>
-              </td>
-              <td class="py-3 pr-3 font-mono text-xs tabular-nums" :class="row.elapsedMinutes >= 15 ? 'font-semibold text-rose-700' : 'text-stone-600'">
-                {{ row.elapsedMinutes }}m (SLA {{ row.slaMinutes }}m)
-              </td>
-              <td class="py-3 pr-3 text-xs">
-                <span
-                  class="rounded-full px-2.5 py-0.5 font-semibold"
-                  :class="
-                    row.condition === 'SLOW_PREP'
-                      ? 'bg-amber-50 text-amber-800'
-                      : row.condition === 'UNACCEPTED'
-                        ? 'bg-rose-50 text-rose-700'
-                        : 'bg-sky-50 text-sky-800'
-                  "
-                >
-                  {{ conditionLabel(row.condition) }}
-                </span>
-              </td>
-              <td class="py-3 text-right">
-                <div class="inline-flex flex-wrap justify-end gap-1.5">
-                  <button
-                    type="button"
-                    class="rounded-lg bg-[#1E1713] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#332720]"
-                    @click="notifyStation(row)"
-                  >
-                    {{ locale === 'en' ? 'Expedite Pos' : 'Segerakan Pos' }}
-                  </button>
-                  <button
-                    v-if="row.condition === 'UNACCEPTED'"
-                    type="button"
-                    class="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100"
-                    @click="markAccepted(row.id)"
-                  >
-                    {{ locale === 'en' ? 'Accept' : 'Tandai Diterima' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-            <tr v-if="filteredOrderControls.length === 0">
-              <td colspan="6" class="py-6 text-center text-sm text-stone-400">
-                {{ locale === 'en' ? 'No orders match the current filter.' : 'Tidak ada pesanan sesuai filter saat ini.' }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Log Notifikasi Aktif ke Pos -->
-      <div class="rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-xs font-bold text-[#6E492B]">
-            {{ locale === 'en' ? 'SENT POS NOTIFICATIONS' : 'LOG NOTIFIKASI TERKIRIM KE POS' }} ({{ posNotifications.length }})
-          </span>
-          <button
-            v-if="posNotifications.some((n) => n.acknowledged)"
-            type="button"
-            class="text-xs font-medium text-stone-600 underline hover:text-stone-900"
-            @click="clearAcknowledgedNotifications"
-          >
-            {{ locale === 'en' ? 'Clear acknowledged' : 'Bersihkan yang dikonfirmasi' }}
-          </button>
-        </div>
-
-        <div v-if="posNotifications.length === 0" class="text-xs text-stone-500">
-          {{ locale === 'en' ? 'No escalations dispatched yet.' : 'Belum ada notifikasi eskalasi yang dikirim.' }}
-        </div>
-        <div v-else class="space-y-1.5">
-          <div
-            v-for="ntf in posNotifications.slice(0, 6)"
-            :key="ntf.id"
-            class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6DDD2] bg-white px-3 py-2 text-xs"
-          >
-            <div class="space-y-0.5">
-              <span class="font-mono font-semibold text-[#1E1713]">[{{ ntf.station }}]</span>
-              <span class="ml-1.5 font-medium text-stone-900">{{ ntf.tableLabel }} · {{ ntf.orderCode }}</span>
-              <span class="ml-1.5 text-stone-600">— {{ ntf.message }}</span>
-              <span class="ml-1.5 font-mono text-[11px] text-stone-400">({{ ntf.createdAt }})</span>
-            </div>
-            <button
-              type="button"
-              class="rounded-md border px-2 py-1 text-[11px] font-medium"
-              :class="ntf.acknowledged ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-800'"
-              @click="acknowledgePosNotification(ntf.id)"
-            >
-              {{ ntf.acknowledged ? (locale === 'en' ? 'Acknowledged' : 'Diterima Pos') : (locale === 'en' ? 'Mark Ack' : 'Konfirmasi') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Rekap Uang Masuk, Keluar & Saldo Bersih -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs">
@@ -581,5 +392,167 @@ function formatNumber(value: number): string {
         </p>
       </button>
     </div>
-  </section>
+  
+
+    <!-- [Oultra29] Kontrol Pesanan & Eskalasi Pos (Ringkas, di bawah Rangkuman Arus Kas) -->
+    <div v-if="String(role).toUpperCase() === 'OWNER'" class="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs space-y-3">
+      <div class="flex flex-col gap-2 border-b border-stone-100 pb-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-semibold text-stone-900">
+            {{ locale === 'en' ? 'Order Control & Pos Escalation' : 'Kontrol Pesanan & Notifikasi Pos' }}
+          </h3>
+          <span class="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-700">
+            {{ orderQueueStats.all }}
+          </span>
+          <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+            {{ locale === 'en' ? 'Slow' : 'Lambat' }} {{ orderQueueStats.slow }}
+          </span>
+          <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+            {{ locale === 'en' ? 'Unaccepted' : 'Pending' }} {{ orderQueueStats.unaccepted }}
+          </span>
+          <span class="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
+            {{ locale === 'en' ? 'No Order' : 'Belum Input' }} {{ orderQueueStats.noWaiterOrder }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button
+            v-for="tab in (['ALL', 'SLOW_PREP', 'UNACCEPTED', 'NO_WAITER_ORDER'] as const)"
+            :key="tab"
+            type="button"
+            class="rounded-lg border px-2.5 py-1 text-[11px] font-medium transition"
+            :class="queueFilter === tab ? 'border-[#1E1713] bg-[#1E1713] text-white' : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'"
+            @click="queueFilter = tab"
+          >
+            {{ queueTabLabel(tab) }}
+          </button>
+          <select
+            v-model="stationFilter"
+            class="rounded-lg border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-800"
+          >
+            <option value="ALL">{{ locale === 'en' ? 'All Pos' : 'Semua Pos' }}</option>
+            <option value="WAITER">WAITER</option>
+            <option value="KITCHEN">KITCHEN</option>
+            <option value="BAR">BAR</option>
+            <option value="CASHIER">CASHIER</option>
+          </select>
+          <input
+            v-model="customAlertNote"
+            type="text"
+            :placeholder="locale === 'en' ? 'Note...' : 'Catatan...'"
+            class="w-32 rounded-lg border border-stone-300 px-2 py-1 text-[11px] text-stone-800 sm:w-40"
+          />
+        </div>
+      </div>
+
+      <p v-if="dispatchFeedback" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-800">
+        {{ dispatchFeedback }}
+      </p>
+
+      <div class="max-h-60 overflow-y-auto overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="sticky top-0 bg-white">
+            <tr class="border-b border-stone-100 text-[10px] uppercase tracking-wider text-stone-400">
+              <th class="py-1.5 pr-2 font-semibold">{{ locale === 'en' ? 'Order / Table' : 'Kode / Meja' }}</th>
+              <th class="py-1.5 pr-2 font-semibold">{{ locale === 'en' ? 'Summary' : 'Ringkasan' }}</th>
+              <th class="py-1.5 pr-2 font-semibold">{{ locale === 'en' ? 'Pos' : 'Pos' }}</th>
+              <th class="py-1.5 pr-2 font-semibold">{{ locale === 'en' ? 'Time' : 'Durasi' }}</th>
+              <th class="py-1.5 pr-2 font-semibold">{{ locale === 'en' ? 'Status' : 'Kondisi' }}</th>
+              <th class="py-1.5 text-right font-semibold">{{ locale === 'en' ? 'Action' : 'Aksi' }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <tr v-for="row in filteredOrderControls" :key="row.id">
+              <td class="py-2 pr-2 whitespace-nowrap">
+                <span class="font-mono font-semibold text-stone-900">{{ row.code }}</span>
+                <span class="ml-1 text-stone-500">{{ row.tableLabel }}</span>
+              </td>
+              <td class="py-2 pr-2 text-stone-700">{{ row.summary }}</td>
+              <td class="py-2 pr-2 whitespace-nowrap">
+                <span class="rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-800">
+                  {{ row.station }}
+                </span>
+              </td>
+              <td class="py-2 pr-2 whitespace-nowrap font-mono tabular-nums" :class="row.elapsedMinutes >= 15 ? 'font-semibold text-rose-700' : 'text-stone-600'">
+                {{ row.elapsedMinutes }}m/{{ row.slaMinutes }}m
+              </td>
+              <td class="py-2 pr-2 whitespace-nowrap">
+                <span
+                  class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                  :class="
+                    row.condition === 'SLOW_PREP'
+                      ? 'bg-amber-50 text-amber-800'
+                      : row.condition === 'UNACCEPTED'
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-sky-50 text-sky-800'
+                  "
+                >
+                  {{ conditionLabel(row.condition) }}
+                </span>
+              </td>
+              <td class="py-2 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    class="rounded-md bg-[#1E1713] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#332720]"
+                    @click="notifyStation(row)"
+                  >
+                    {{ locale === 'en' ? 'Expedite' : 'Segerakan' }}
+                  </button>
+                  <button
+                    v-if="row.condition === 'UNACCEPTED'"
+                    type="button"
+                    class="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 transition hover:bg-emerald-100"
+                    @click="markAccepted(row.id)"
+                  >
+                    {{ locale === 'en' ? 'Accept' : 'Terima' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="filteredOrderControls.length === 0">
+              <td colspan="6" class="py-4 text-center text-stone-400">
+                {{ locale === 'en' ? 'No orders match.' : 'Tidak ada pesanan sesuai filter.' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="posNotifications.length > 0" class="rounded-xl border border-[#DFD4C8] bg-[#FAF7F4] px-3 py-2 space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-mono font-bold text-[#6E492B]">
+            {{ locale === 'en' ? 'SENT NOTIFICATIONS' : 'NOTIFIKASI TERKIRIM' }} ({{ posNotifications.length }})
+          </span>
+          <button
+            v-if="posNotifications.some((n) => n.acknowledged)"
+            type="button"
+            class="text-stone-600 underline hover:text-stone-900"
+            @click="clearAcknowledgedNotifications"
+          >
+            {{ locale === 'en' ? 'Clear ack' : 'Bersihkan ack' }}
+          </button>
+        </div>
+        <div
+          v-for="ntf in posNotifications.slice(0, 3)"
+          :key="ntf.id"
+          class="flex items-center justify-between gap-2 rounded-lg border border-[#E6DDD2] bg-white px-2.5 py-1.5 text-[11px]"
+        >
+          <div class="truncate">
+            <span class="font-mono font-semibold text-[#1E1713]">[{{ ntf.station }}]</span>
+            <span class="ml-1 font-medium text-stone-900">{{ ntf.tableLabel }} · {{ ntf.orderCode }}</span>
+            <span class="ml-1 text-stone-600">— {{ ntf.message }}</span>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded border px-2 py-0.5 text-[10px] font-medium"
+            :class="ntf.acknowledged ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-800'"
+            @click="acknowledgePosNotification(ntf.id)"
+          >
+            {{ ntf.acknowledged ? 'Ack' : 'Konfirmasi' }}
+          </button>
+        </div>
+      </div>
+    </div>
+</section>
 </template>
