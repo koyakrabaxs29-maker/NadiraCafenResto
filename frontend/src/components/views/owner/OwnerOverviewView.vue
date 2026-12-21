@@ -3,7 +3,11 @@
 import { useI18n } from 'vue-i18n'
 import { formatDomainCategory, formatDomainChannel, formatSeedDescription } from '../../../i18n/domainFormatters'
 const { t, locale } = useI18n()
-import { computed, ref } from 'vue'
+
+      param($m)
+      $inner = $m.Groups[1].Value.Trim()
+      "import { $inner, onMounted, onUnmounted } from 'vue'"
+    
 import type { AppViewId } from '../../../config/roleNav'
 import {
   posNotifications,
@@ -14,22 +18,26 @@ import {
 } from '../../../services/posDispatchStore'
 
 type OrderCondition = 'NOT_STARTED' | 'LATE_DELIVERY' | 'WRONG_TABLE' | 'NO_WAITER_ORDER'
+type OrderItemKind = 'FOOD' | 'DRINK' | 'GUEST'
 
 interface OwnerOrderControlRow {
   id: string
   code: string
   tableLabel: string
   summary: string
+  kind: OrderItemKind
   station: PosStation
   elapsedMinutes: number
   slaMinutes: number
   condition: OrderCondition
+  slaEscalated: boolean
 }
 
 const queueFilter = ref<'ALL' | OrderCondition>('ALL')
 const stationFilter = ref<'ALL' | PosStation>('ALL')
 const customAlertNote = ref('')
 const dispatchFeedback = ref('')
+const slaTickTimer = ref<number | null>(null)
 
 const ownerOrderControls = ref<OwnerOrderControlRow[]>([
   {
@@ -37,42 +45,122 @@ const ownerOrderControls = ref<OwnerOrderControlRow[]>([
     code: 'ORD-204',
     tableLabel: 'Meja T-04',
     summary: 'Nasi Goreng Kecombrang x2, Pasta Aglio x1',
-    station: 'KITCHEN',
-    elapsedMinutes: 12,
-    slaMinutes: 5,
+    kind: 'FOOD',
+    station: 'CHEF',
+    elapsedMinutes: 20,
+    slaMinutes: 20,
     condition: 'NOT_STARTED',
+    slaEscalated: false,
   },
   {
     id: 'CTL-02',
     code: 'ORD-207',
     tableLabel: 'Meja T-11',
-    summary: 'Kopi Susu Gula Aren x3, Matcha Latte x1 (siap saji)',
-    station: 'WAITER',
-    elapsedMinutes: 14,
-    slaMinutes: 5,
-    condition: 'LATE_DELIVERY',
+    summary: 'Kopi Susu Gula Aren x3, Matcha Latte x1',
+    kind: 'DRINK',
+    station: 'BAR',
+    elapsedMinutes: 15,
+    slaMinutes: 15,
+    condition: 'NOT_STARTED',
+    slaEscalated: false,
   },
   {
     id: 'CTL-03',
     code: 'GUEST-T19',
     tableLabel: 'Meja T-19',
     summary: 'Tamu duduk 14 menit · pesanan belum diambil waiter',
+    kind: 'GUEST',
     station: 'WAITER',
     elapsedMinutes: 14,
     slaMinutes: 5,
     condition: 'NO_WAITER_ORDER',
+    slaEscalated: false,
   },
   {
     id: 'CTL-04',
     code: 'ORD-209',
     tableLabel: 'Meja T-02 -> T-08',
     summary: 'Butter Croissant x2, V60 House Blend x1 tertukar meja',
-    station: 'BAR',
+    kind: 'FOOD',
+    station: 'WAITER',
     elapsedMinutes: 9,
-    slaMinutes: 5,
+    slaMinutes: 20,
     condition: 'WRONG_TABLE',
+    slaEscalated: false,
+  },
+  {
+    id: 'CTL-05',
+    code: 'ORD-212',
+    tableLabel: 'Meja T-06',
+    summary: 'Es Kopi Susu Nadira x2 (siap saji, belum diantar)',
+    kind: 'DRINK',
+    station: 'WAITER',
+    elapsedMinutes: 16,
+    slaMinutes: 15,
+    condition: 'LATE_DELIVERY',
+    slaEscalated: false,
   },
 ])
+
+const evaluateSlaEscalations = () => {
+  let triggeredCount = 0
+  ownerOrderControls.value = ownerOrderControls.value.map((row) => {
+    if (row.slaEscalated || row.condition === 'NO_WAITER_ORDER') return row
+
+    if (row.kind === 'DRINK' && row.elapsedMinutes >= 15) {
+      triggeredCount += 1
+      dispatchPosNotification({
+        orderCode: row.code,
+        tableLabel: row.tableLabel,
+        station: 'BAR',
+        recipients: ['WAITER', 'BAR', 'OWNER'],
+        reason: 'DRINK_SLA_15M',
+        message: `Minuman ${row.elapsedMinutes} menit belum siap (${row.summary}) — eskalasi ke Waiter, Barista & Owner.`,
+      })
+      return { ...row, slaEscalated: true }
+    }
+
+    if (row.kind === 'FOOD' && row.elapsedMinutes >= 20) {
+      triggeredCount += 1
+      dispatchPosNotification({
+        orderCode: row.code,
+        tableLabel: row.tableLabel,
+        station: 'CHEF',
+        recipients: ['CHEF', 'WAITER', 'OWNER'],
+        reason: 'FOOD_SLA_20M',
+        message: `Makanan ${row.elapsedMinutes} menit belum siap (${row.summary}) — eskalasi ke Chef, Waiter & Owner.`,
+      })
+      return { ...row, slaEscalated: true }
+    }
+
+    return row
+  })
+
+  if (triggeredCount > 0) {
+    dispatchFeedback.value =
+      locale.value === 'en'
+        ? `${triggeredCount} SLA escalation(s) auto-dispatched (Drink >=15m, Food >=20m).`
+        : `${triggeredCount} notifikasi SLA otomatis terkirim (Minuman >=15m, Makanan >=20m).`
+  }
+}
+
+onMounted(() => {
+  evaluateSlaEscalations()
+  slaTickTimer.value = window.setInterval(() => {
+    ownerOrderControls.value = ownerOrderControls.value.map((row) => ({
+      ...row,
+      elapsedMinutes: row.elapsedMinutes + 1,
+    }))
+    evaluateSlaEscalations()
+  }, 60000)
+})
+
+onUnmounted(() => {
+  if (slaTickTimer.value !== null) {
+    window.clearInterval(slaTickTimer.value)
+    slaTickTimer.value = null
+  }
+})
 
 const orderQueueStats = computed(() => ({
   all: ownerOrderControls.value.length,
@@ -85,7 +173,10 @@ const orderQueueStats = computed(() => ({
 const filteredOrderControls = computed(() =>
   ownerOrderControls.value.filter((row) => {
     const matchCond = queueFilter.value === 'ALL' || row.condition === queueFilter.value
-    const matchStation = stationFilter.value === 'ALL' || row.station === stationFilter.value
+    const matchStation =
+      stationFilter.value === 'ALL' ||
+      row.station === stationFilter.value ||
+      (stationFilter.value === 'KITCHEN' && row.station === 'CHEF')
     return matchCond && matchStation
   })
 )
@@ -106,6 +197,13 @@ const conditionLabel = (cond: OrderCondition) => {
 }
 
 const notifyStation = (row: OwnerOrderControlRow) => {
+  const recipients: PosStation[] =
+    row.kind === 'DRINK'
+      ? ['WAITER', 'BAR', 'OWNER']
+      : row.kind === 'FOOD'
+        ? ['CHEF', 'WAITER', 'OWNER']
+        : ['WAITER', 'OWNER']
+
   const defaultMsg =
     row.condition === 'NO_WAITER_ORDER'
       ? 'Segera ambil dan input pesanan makanan/minuman tamu yang sudah duduk.'
@@ -113,19 +211,28 @@ const notifyStation = (row: OwnerOrderControlRow) => {
         ? 'Pesanan sudah jadi, segera antar ke meja tamu.'
         : row.condition === 'WRONG_TABLE'
           ? 'Cek ulang nomor meja dan perbaiki pengantaran pesanan.'
-          : 'Segera mulai buat pesanan makanan/minuman yang masuk.'
+          : row.kind === 'DRINK'
+            ? 'Segerakan pembuatan minuman (SLA 15m).'
+            : 'Segerakan pembuatan makanan (SLA 20m).'
+
   const note = customAlertNote.value.trim() || defaultMsg
   dispatchPosNotification({
     orderCode: row.code,
     tableLabel: row.tableLabel,
     station: row.station,
-    reason: row.condition,
+    recipients,
+    reason:
+      row.kind === 'DRINK' && row.elapsedMinutes >= 15
+        ? 'DRINK_SLA_15M'
+        : row.kind === 'FOOD' && row.elapsedMinutes >= 20
+          ? 'FOOD_SLA_20M'
+          : row.condition,
     message: note,
   })
   dispatchFeedback.value =
     locale.value === 'en'
-      ? `Notification sent to ${row.station} for ${row.tableLabel} (${row.code}).`
-      : `Notifikasi dikirim ke pos ${row.station} untuk ${row.tableLabel} (${row.code}).`
+      ? `Notified ${recipients.join(', ')} for ${row.tableLabel} (${row.code}).`
+      : `Notifikasi terkirim ke ${recipients.join(', ')} untuk ${row.tableLabel} (${row.code}).`
   customAlertNote.value = ''
 }
 
@@ -440,6 +547,8 @@ function formatNumber(value: number): string {
             <option value="WAITER">WAITER</option>
             <option value="KITCHEN">KITCHEN</option>
             <option value="BAR">BAR</option>
+            <option value="CHEF">CHEF</option>
+            <option value="OWNER">OWNER</option>
             <option value="CASHIER">CASHIER</option>
           </select>
           <input
@@ -541,7 +650,7 @@ function formatNumber(value: number): string {
           class="flex items-center justify-between gap-2 rounded-lg border border-[#E6DDD2] bg-white px-2.5 py-1.5 text-[11px]"
         >
           <div class="truncate">
-            <span class="font-mono font-semibold text-[#1E1713]">[{{ ntf.station }}]</span>
+            <span class="font-mono font-semibold text-[#1E1713]">[{{ (ntf.recipients && ntf.recipients.length ? ntf.recipients.join(", ") : ntf.station) }}]</span>
             <span class="ml-1 font-medium text-stone-900">{{ ntf.tableLabel }} · {{ ntf.orderCode }}</span>
             <span class="ml-1 text-stone-600">— {{ ntf.message }}</span>
           </div>
