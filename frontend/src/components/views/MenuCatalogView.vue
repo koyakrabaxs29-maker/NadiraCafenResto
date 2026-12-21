@@ -273,18 +273,18 @@ function handleResetSeed(): void {
     <div class="relative overflow-hidden rounded-2xl border border-[#2C221B] bg-gradient-to-r from-[#14100D] via-[#1E1713] to-[#2B2019] px-6 py-6 text-white shadow-sm">
       <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#C99A6B]/15 blur-2xl" />
       <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-2">
           <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C9A8]">
             {{ isOwner ? 'NADIRA CAFE & RESTO · OWNER' : 'NADIRA CAFE & RESTO · WAITER' }}
           </p>
-          <h2 class="text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px]">
+          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
             {{
               isOwner
                 ? (locale === 'en' ? 'Owner Menu & Add-On Catalog' : 'Katalog & Manajemen Menu Owner')
                 : (locale === 'en' ? 'Table Order Catalog' : 'Katalog Pesanan Meja')
             }}
           </h2>
-          <span class="mt-0.5 h-[2px] w-14 rounded-full bg-[#C99A6B]/85" />
+          <div class="mt-1 h-[2px] w-16 rounded-full bg-[#C99A6B]" />
           <p v-if="!isOwner" class="text-xs text-[#D8CBB8]">
             {{ `${locale === 'en' ? 'Active Table' : 'Meja Aktif'}: ${activeTableLabel}` }}
           </p>
@@ -318,6 +318,7 @@ function handleResetSeed(): void {
         </div>
       </div>
     </div>
+
 
 
 
